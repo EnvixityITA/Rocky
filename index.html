@@ -74,8 +74,7 @@
 
   /* PULVISCOLO AMBIENTALE DI SFONDO: piccole scintille dorate che salgono lentamente dietro a tutta l'app,
      danno subito l'idea di "miniera viva" anche prima di iniziare a giocare, a costo zero di performance (puro CSS). */
-  #bgSparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-  #bgSparkles span {
+  #bgSparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }  #bgSparkles span {
     position: absolute; bottom: -10px; width: 3px; height: 3px; background: var(--amber);
     opacity: 0;
     animation: bgSparkleRise linear infinite;
@@ -476,6 +475,9 @@
   .canvas-container.fever-active { animation: none !important; box-shadow: 0 0 0 3px var(--bg-deep), 0 0 30px rgba(255, 47, 208, 0.5), inset 0 0 40px rgba(0,0,0,0.5); }
   canvas#rockCanvas { image-rendering: pixelated; display: block; width: 100%; height: auto; transition: opacity 0.3s, transform 0.3s; touch-action: none; }
   .fade-out { opacity: 0 !important; transform: scale(0.95); }
+  /* 2.5D: vignettatura della "finestra" sulla miniera + leggero bordo incassato */
+  .canvas-container::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.55), inset 0 10px 24px rgba(0,0,0,0.35), inset 0 -6px 16px rgba(0,0,0,0.3); }
 
   /* Sfondi Biomi: ogni zona ha un proprio sfondo a strati (nebulosa/texture di base + pulviscolo
      luminoso animato) invece di una semplice tinta piatta che pulsa. Il canvas si pulisce a ogni
@@ -564,6 +566,42 @@
     radial-gradient(1.5px 1.5px at 70% 60%, rgba(150,180,255,0.6), transparent 60%),
     radial-gradient(200px 200px at 50% 50%, rgba(20,80,90,0.3), transparent 70%),
     linear-gradient(160deg, #020103 0%, #0a1e20 55%, #01080a 100%); }
+
+  .bg-bastion { background-image:
+    radial-gradient(2px 2px at 25% 30%, rgba(140,170,255,0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 70% 65%, rgba(90,120,255,0.6), transparent 60%),
+    radial-gradient(200px 180px at 50% 100%, rgba(40,60,160,0.3), transparent 70%),
+    linear-gradient(160deg, #0c1230 0%, #182050 50%, #060a1c 100%); }
+
+  .bg-crypt { background-image:
+    radial-gradient(1.5px 1.5px at 20% 25%, rgba(190,232,255,0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 70% 60%, rgba(140,214,255,0.6), transparent 60%),
+    radial-gradient(220px 200px at 50% 50%, rgba(20,80,110,0.25), transparent 70%),
+    linear-gradient(160deg, #061620 0%, #0d2c3a 50%, #040e14 100%); }
+
+  .bg-forge { background-image:
+    radial-gradient(3px 3px at 30% 70%, rgba(255,140,60,0.9), transparent 60%),
+    radial-gradient(2px 2px at 65% 35%, rgba(255,90,26,0.7), transparent 60%),
+    radial-gradient(180px 150px at 50% 105%, rgba(255,110,30,0.35), transparent 70%),
+    linear-gradient(160deg, #2a0f05 0%, #451707 45%, #180702 100%); }
+
+  .bg-oneiric { background-image:
+    radial-gradient(2px 2px at 25% 25%, rgba(224,170,255,0.8), transparent 60%),
+    radial-gradient(2px 2px at 70% 65%, rgba(255,179,230,0.6), transparent 60%),
+    radial-gradient(200px 220px at 50% 20%, rgba(150,60,220,0.2), transparent 70%),
+    linear-gradient(160deg, #1c0a2e 0%, #2f1350 50%, #12081f 100%); }
+
+  .bg-absolute { background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, #ffffff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 75% 70%, rgba(220,220,255,0.7), transparent 60%),
+    radial-gradient(220px 200px at 50% 50%, rgba(255,255,255,0.1), transparent 70%),
+    linear-gradient(160deg, #0a0a0f 0%, #17171f 50%, #050508 100%); }
+
+  .bg-transcend { background-image:
+    radial-gradient(2px 2px at 25% 30%, rgba(255,224,245,0.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 70% 60%, rgba(255,224,102,0.6), transparent 60%),
+    radial-gradient(220px 220px at 50% 50%, rgba(200,60,150,0.2), transparent 70%),
+    linear-gradient(160deg, #100616 0%, #24102e 50%, #0a0410 100%); }
 
   /* EQUIPAGGIAMENTO & RELIQUIE */
   .trinket-card { background: var(--bg-panel-2) var(--tex-noise); border: 3px solid var(--border); box-shadow: var(--shadow-soft); padding: 14px; display: flex; gap: 12px; align-items: center; transition: 0.15s; }
@@ -833,6 +871,13 @@
     .main-content { padding: 34px 44px 80px; max-width: 1900px; }
     .mine-layout { gap: 40px; }
   }
+
+  /* OPZIONI DI OTTIMIZZAZIONE: spente da IMPOSTAZIONI > OTTIMIZZAZIONE & PERFORMANCE */
+  body.opt-no-bgfx #bgSparkles { display: none; }
+  body.opt-no-bgfx .canvas-container[class*="bg-"] { animation: none !important; }
+  body.opt-no-bgfx .rock-wrap::after { animation: none !important; }
+  body.opt-no-icon-anim .side-btn:hover .pxicon i, body.opt-no-icon-anim .side-btn.active .pxicon i,
+  body.opt-no-icon-anim .side-btn:hover .side-icon > span, body.opt-no-icon-anim .side-btn.active .side-icon > span { animation: none !important; }
 </style>
 </head>
 <body>
@@ -921,7 +966,7 @@
       <button class="side-btn side-cosmic" id="btnTabCosmic" data-tab="cosmic"><span class="side-icon"><span class="pxicon icon-galaxy"><i></i><i></i><i></i><i></i></span></span>MERCATO COSMICO</button>
       <button class="side-btn side-cosmic" id="btnTabRebirth" data-tab="rebirth" style="color:var(--legendary);"><span class="side-icon"><span class="pxicon icon-flame"><i></i><i></i></span></span>FORGIA DELLA RINASCITA</button>
       <button class="side-btn" data-tab="encyclopedia"><span class="side-icon"><span class="pxicon icon-book"><i></i><i></i><i></i></span></span>ENCICLOPEDIA</button>
-      <button class="side-btn" data-tab="settings"><span class="side-icon"><span class="pxicon icon-gear"><i></i><i></i><i></i><i></i><i></i></span></span>RELIQUIE & SISTEMA</button>
+      <button class="side-btn" data-tab="settings"><span class="side-icon"><span class="pxicon icon-gear"><i></i><i></i><i></i><i></i><i></i></span></span>IMPOSTAZIONI</button>
     </nav>
     <div class="sidebar-footer">
       <div style="color:var(--text-dim); font-size:12px; text-align:center;">v6 OTTIMIZZATO</div>
@@ -1083,7 +1128,7 @@
 
     <div class="panel">
       <h2>IMPOSTAZIONI DI GIOCO</h2>
-      <div class="settings-row"><span>Effetti Sonori</span><button id="btnToggleSound" class="btn btn-good">ATTIVATI</button></div>
+      <div class="settings-row"><span>Effetti Sonori</span><button id="btnToggleSound" class="btn btn-good">ON</button></div>
       <div class="settings-row">
         <span>Volume<br><small style="color:var(--text-dim); font-size:14px;">Regola il volume generale degli effetti sonori.</small></span>
         <div style="display:flex; align-items:center; gap:10px; min-width:160px;">
@@ -1091,7 +1136,7 @@
           <span id="volumeValue" style="font-family:'Press Start 2P'; font-size:10px; color:var(--amber); min-width:32px; text-align:right;">70%</span>
         </div>
       </div>
-      <div class="settings-row"><span>Salvataggio Automatico</span><span style="color:var(--good); font-size:18px;">ATTIVO</span></div>
+      <div class="settings-row"><span>Salvataggio Automatico</span><span style="color:var(--good); font-size:18px;">ON</span></div>
       <div class="settings-row" style="border-color:var(--legendary);">
         <span>Ascensione Cosmica<br><small style="color:var(--text-dim); font-size:14px;">Richiede 10M CR. Perdi tutto ma ottieni Frammenti Cosmici in base ai CR convertiti!</small></span>
         <button class="btn btn-legendary" onclick="window.ascend()">ASCENDI</button>
@@ -1116,8 +1161,13 @@
     <div class="panel" style="margin-top:20px;">
       <h2 style="color:var(--good)">OTTIMIZZAZIONE & PERFORMANCE</h2>
       <small class="help" style="margin-bottom:14px;">Utile su telefoni o PC meno potenti: riduce il carico grafico senza toccare i progressi.</small>
-      <div class="settings-row"><span>Modalità Performance<br><small style="color:var(--text-dim); font-size:14px;">Meno particelle e pulviscolo ambientale ridotto.</small></span><button id="btnToggleLowFX" class="btn btn-amber">DISATTIVA</button></div>
-      <div class="settings-row"><span>Scuotimento Schermo<br><small style="color:var(--text-dim); font-size:14px;">Disattiva il tremolio della miniera durante colpi/esplosioni.</small></span><button id="btnToggleShake" class="btn btn-amber">DISATTIVA</button></div>
+      <div class="settings-row"><span>Modalità Performance<br><small style="color:var(--text-dim); font-size:14px;">Meno particelle e pulviscolo ambientale ridotto.</small></span><button id="btnToggleLowFX" class="btn btn-amber">OFF</button></div>
+      <div class="settings-row"><span>Profondità 2.5D<br><small style="color:var(--text-dim); font-size:14px;">Rocce in rilievo, caverna in parallasse e luce di torcia che segue il piccone.</small></span><button id="btnToggle25D" class="btn btn-good">ON</button></div>
+      <div class="settings-row"><span>Scuotimento Schermo<br><small style="color:var(--text-dim); font-size:14px;">Disattiva il tremolio della miniera durante colpi/esplosioni.</small></span><button id="btnToggleShake" class="btn btn-amber">OFF</button></div>
+      <div class="settings-row"><span>Testo Fluttuante<br><small style="color:var(--text-dim); font-size:14px;">Nasconde i numeri di danno e le scritte che compaiono sui colpi.</small></span><button id="btnToggleFloatText" class="btn btn-amber">OFF</button></div>
+      <div class="settings-row"><span>Sfondo Animato<br><small style="color:var(--text-dim); font-size:14px;">Disattiva il pulviscolo luminoso e il bagliore/movimento dello sfondo della miniera.</small></span><button id="btnToggleBgFX" class="btn btn-amber">OFF</button></div>
+      <div class="settings-row"><span>Bagliori (Glow)<br><small style="color:var(--text-dim); font-size:14px;">Riduce gli effetti luminosi su colpi critici, picconi e reattori speciali.</small></span><button id="btnToggleGlow" class="btn btn-amber">OFF</button></div>
+      <div class="settings-row"><span>Animazioni Icone Menu<br><small style="color:var(--text-dim); font-size:14px;">Ferma le animazioni delle iconcine nel menu laterale.</small></span><button id="btnToggleIconAnim" class="btn btn-amber">OFF</button></div>
     </div>
 
   </section>
@@ -1264,7 +1314,7 @@
       if(level>=3) SFX.play(2093, 'sine', 0.5, 0.05, {delay:0.35});
     }
   };
-  document.getElementById('btnToggleSound').onclick = function() { SFX.muted = !SFX.muted; this.textContent = SFX.muted ? 'DISATTIVATI' : 'ATTIVATI'; this.className = SFX.muted ? 'btn btn-ember' : 'btn btn-good'; };
+  document.getElementById('btnToggleSound').onclick = function() { SFX.muted = !SFX.muted; this.textContent = SFX.muted ? 'OFF' : 'ON'; this.className = SFX.muted ? 'btn btn-ember' : 'btn btn-good'; };
 
   // slider volume
   const volumeSlider = document.getElementById('volumeSlider');
@@ -1282,11 +1332,23 @@
   }
 
   function refreshOptButtons(){
-    const bfx = document.getElementById('btnToggleLowFX'); if(bfx){ bfx.textContent = state.optLowFX ? 'ATTIVA' : 'DISATTIVA'; bfx.className = state.optLowFX ? 'btn btn-ember' : 'btn btn-amber'; }
-    const bsh = document.getElementById('btnToggleShake'); if(bsh){ bsh.textContent = state.optNoShake ? 'ATTIVA' : 'DISATTIVA'; bsh.className = state.optNoShake ? 'btn btn-ember' : 'btn btn-amber'; }
+    const b25 = document.getElementById('btnToggle25D'); if(b25){ b25.textContent = state.opt25D !== false ? 'ON' : 'OFF'; b25.className = state.opt25D !== false ? 'btn btn-good' : 'btn btn-ember'; }
+    const bfx = document.getElementById('btnToggleLowFX'); if(bfx){ bfx.textContent = state.optLowFX ? 'ON' : 'OFF'; bfx.className = state.optLowFX ? 'btn btn-good' : 'btn btn-ember'; }
+    const bsh = document.getElementById('btnToggleShake'); if(bsh){ bsh.textContent = state.optNoShake ? 'OFF' : 'ON'; bsh.className = state.optNoShake ? 'btn btn-ember' : 'btn btn-good'; }
+    const bft = document.getElementById('btnToggleFloatText'); if(bft){ bft.textContent = state.optNoFloatText ? 'OFF' : 'ON'; bft.className = state.optNoFloatText ? 'btn btn-ember' : 'btn btn-good'; }
+    const bbg = document.getElementById('btnToggleBgFX'); if(bbg){ bbg.textContent = state.optNoBgFX ? 'OFF' : 'ON'; bbg.className = state.optNoBgFX ? 'btn btn-ember' : 'btn btn-good'; }
+    const bgl = document.getElementById('btnToggleGlow'); if(bgl){ bgl.textContent = state.optLowGlow ? 'OFF' : 'ON'; bgl.className = state.optLowGlow ? 'btn btn-ember' : 'btn btn-good'; }
+    const bic = document.getElementById('btnToggleIconAnim'); if(bic){ bic.textContent = state.optNoIconAnim ? 'OFF' : 'ON'; bic.className = state.optNoIconAnim ? 'btn btn-ember' : 'btn btn-good'; }
+    document.body.classList.toggle('opt-no-bgfx', !!state.optNoBgFX);
+    document.body.classList.toggle('opt-no-icon-anim', !!state.optNoIconAnim);
   }
+  document.getElementById('btnToggle25D').onclick = function(){ state.opt25D = (state.opt25D === false); refreshOptButtons(); saveGame(); };
   document.getElementById('btnToggleLowFX').onclick = function(){ state.optLowFX = !state.optLowFX; refreshOptButtons(); saveGame(); };
   document.getElementById('btnToggleShake').onclick = function(){ state.optNoShake = !state.optNoShake; refreshOptButtons(); saveGame(); };
+  document.getElementById('btnToggleFloatText').onclick = function(){ state.optNoFloatText = !state.optNoFloatText; refreshOptButtons(); saveGame(); };
+  document.getElementById('btnToggleBgFX').onclick = function(){ state.optNoBgFX = !state.optNoBgFX; refreshOptButtons(); saveGame(); };
+  document.getElementById('btnToggleGlow').onclick = function(){ state.optLowGlow = !state.optLowGlow; refreshOptButtons(); saveGame(); };
+  document.getElementById('btnToggleIconAnim').onclick = function(){ state.optNoIconAnim = !state.optNoIconAnim; refreshOptButtons(); saveGame(); };
 
   // minerali
   const MINERALS = [
@@ -1350,6 +1412,26 @@
     { id:'frammento_oblio', name:"Frammento dell'Oblio", color:'#050008', dark:'#000000', light:'#7a00ff', weight:0.0000006, baseValue:55000000000000000000, hp:950000000 },
     { id:'cenere_prima', name:'Cenere della Prima Alba', color:'#ffb347', dark:'#7a3c00', light:'#fff2c4', weight:0.0000003, baseValue:140000000000000000000, hp:1500000000 },
     { id:'sigillo_ultimo', name:"Sigillo dell'Ultimo Confine", color:'#ffffff', dark:'#c9a6ff', light:'#00ffcc', weight:0.00000015, baseValue:360000000000000000000, hp:2400000000 },
+    // ZONE 13-18: prosecuzione della progressione oltre l'Ultimo Confine, stesso ritmo di crescita
+    // (~18x valore, ~4x HP tra uno strato e il successivo) per restare rilevanti coi picconi più tardivi.
+    { id:'cristallo_bastione', name:'Cristallo Bastione', color:'#8fa8ff', dark:'#2a3a80', light:'#d0dcff', weight:0.00000008, baseValue:1000000000000000000000, hp:4000000000 },
+    { id:'sangue_guardiano', name:'Sangue del Guardiano', color:'#5c7aff', dark:'#1a2266', light:'#a8b8ff', weight:0.00000005, baseValue:2800000000000000000000, hp:6500000000 },
+    { id:'nucleo_eterno', name:'Nucleo Eterno', color:'#c9d8ff', dark:'#4455aa', light:'#ffffff', weight:0.00000002, baseValue:6480000000000000000000, hp:9600000000 },
+    { id:'polvere_clessidra', name:'Polvere di Clessidra', color:'#bfe8ff', dark:'#2d6b8f', light:'#eafcff', weight:0.00000003, baseValue:18000000000000000000000, hp:16000000000 },
+    { id:'eco_immobile', name:'Eco Immobile', color:'#8fd6ff', dark:'#1a4a66', light:'#d4f2ff', weight:0.00000002, baseValue:50000000000000000000000, hp:26000000000 },
+    { id:'cuore_cristallizzato', name:'Cuore Cristallizzato del Tempo', color:'#e8fbff', dark:'#3a8fae', light:'#ffffff', weight:0.00000001, baseValue:116640000000000000000000, hp:38400000000 },
+    { id:'scoria_primordiale', name:'Scoria Primordiale', color:'#ff8a3c', dark:'#7a2c00', light:'#ffd3a3', weight:0.000000015, baseValue:320000000000000000000000, hp:64000000000 },
+    { id:'fiamma_prima', name:'Fiamma Prima', color:'#ff5a1a', dark:'#661800', light:'#ffb066', weight:0.00000001, baseValue:900000000000000000000000, hp:105000000000 },
+    { id:'incudine_stellare', name:'Incudine Stellare', color:'#ffd08a', dark:'#8a4a00', light:'#fff2d6', weight:0.000000005, baseValue:2099000000000000000000000, hp:153600000000 },
+    { id:'polvere_sogno', name:'Polvere di Sogno', color:'#e0aaff', dark:'#5a1a8f', light:'#f6e0ff', weight:0.000000008, baseValue:5800000000000000000000000, hp:256000000000 },
+    { id:'specchio_infranto', name:'Specchio Infranto', color:'#ffb3e6', dark:'#8f1a66', light:'#ffe0f5', weight:0.000000005, baseValue:16000000000000000000000000, hp:420000000000 },
+    { id:'nucleo_onirico', name:'Nucleo Onirico', color:'#c9a6ff', dark:'#4a1a8f', light:'#f0e3ff', weight:0.000000002, baseValue:37800000000000000000000000, hp:614400000000 },
+    { id:'frammento_assoluto', name:"Frammento dell'Assoluto", color:'#f5f5f5', dark:'#5a5a5a', light:'#ffffff', weight:0.000000003, baseValue:105000000000000000000000000, hp:1020000000000 },
+    { id:'lacrima_confine', name:'Lacrima del Confine', color:'#dcdcff', dark:'#3a3a7a', light:'#ffffff', weight:0.000000002, baseValue:290000000000000000000000000, hp:1680000000000 },
+    { id:'sigillo_infinito', name:'Sigillo Infinito', color:'#ffffff', dark:'#8a8aff', light:'#00ffe0', weight:0.000000001, baseValue:680000000000000000000000000, hp:2458000000000 },
+    { id:'polvere_trascendente', name:'Polvere Trascendente', color:'#ffe0f5', dark:'#8f4a8f', light:'#ffffff', weight:0.0000000015, baseValue:1900000000000000000000000000, hp:4100000000000 },
+    { id:'cuore_ultimo', name:'Cuore Ultimo', color:'#ffe066', dark:'#8f6a00', light:'#ffffff', weight:0.000000001, baseValue:5200000000000000000000000000, hp:6700000000000 },
+    { id:'essenza_finale', name:'Essenza Finale', color:'#ffffff', dark:'#ffd700', light:'#00ffe0', weight:0.0000000005, baseValue:12240000000000000000000000000, hp:9830000000000 },
     { id:'cristallo_frenesia', name:'Cristallo del Caos', color:'#ff00aa', dark:'#770055', light:'#ff88dd', weight: 0.1, baseValue:0, hp:15 },
     { id:'pepita_oro', name:"Pepita d'Oro", color:'#ffd700', dark:'#8c6e1c', light:'#fff2b0', weight: 0.1, baseValue:0, hp:20 }
   ];
@@ -1372,7 +1454,14 @@
     { id: 9, name: "Trono dell'Infinito", cost: 14400000000000000000, css: 'bg-throne', rockBase: '#140a00', stoneHp: 18, minerals: ['lacrima_creazione', 'polvere_dei', 'cuore_infinito'] },
     { id: 10, name: "Cattedrale dei Millenni", cost: 1008000000000000000000, css: 'bg-cathedral', rockBase: '#100616', stoneHp: 26, minerals: ['polvere_millenni', 'sangue_titano', 'nucleo_cattedrale'] },
     { id: 11, name: "Grande Archivio Cosmico", cost: 70560000000000000000000, css: 'bg-archive', rockBase: '#020103', stoneHp: 26, minerals: ['inchiostro_infinito', 'sigillo_creazione', 'ultima_verita'] },
-    { id: 12, name: "Ultimo Confine", cost: 4900000000000000000000000, css: 'bg-edge', rockBase: '#040012', stoneHp: 36, minerals: ['frammento_oblio', 'cenere_prima', 'sigillo_ultimo'] }
+    { id: 12, name: "Ultimo Confine", cost: 4900000000000000000000000, css: 'bg-edge', rockBase: '#040012', stoneHp: 36, minerals: ['frammento_oblio', 'cenere_prima', 'sigillo_ultimo'] },
+    // roccia fusa da reliquia: da qui la miniera smette di essere "roccia" in senso classico
+    { id: 13, name: "Corazza dell'Eternità", cost: 343000000000000000000000000, css: 'bg-bastion', rockBase: '#0c1230', stoneHp: 50, minerals: ['cristallo_bastione', 'sangue_guardiano', 'nucleo_eterno'] },
+    { id: 14, name: "Cripta del Tempo Immobile", cost: 24010000000000000000000000000, css: 'bg-crypt', rockBase: '#061620', stoneHp: 50, minerals: ['polvere_clessidra', 'eco_immobile', 'cuore_cristallizzato'] },
+    { id: 15, name: "Forgia delle Origini", cost: 1680700000000000000000000000000, css: 'bg-forge', rockBase: '#2a0f05', stoneHp: 70, minerals: ['scoria_primordiale', 'fiamma_prima', 'incudine_stellare'] },
+    { id: 16, name: "Reame Onirico", cost: 117649000000000000000000000000000, css: 'bg-oneiric', rockBase: '#1c0a2e', stoneHp: 70, minerals: ['polvere_sogno', 'specchio_infranto', 'nucleo_onirico'] },
+    { id: 17, name: "Confine dell'Assoluto", cost: 8235430000000000000000000000000000, css: 'bg-absolute', rockBase: '#0a0a0f', stoneHp: 95, minerals: ['frammento_assoluto', 'lacrima_confine', 'sigillo_infinito'] },
+    { id: 18, name: "Trascendenza Ultima", cost: 576480100000000000000000000000000000, css: 'bg-transcend', rockBase: '#100616', stoneHp: 95, minerals: ['polvere_trascendente', 'cuore_ultimo', 'essenza_finale'] }
   ];
 
   // draw helpers boss
@@ -1424,8 +1513,8 @@
         ctx.restore();
       },
       attacks: [
-        { name: "Scudo di Roccia", action: (cells) => { let br=cells.filter(c=>c.broken); for(let i=0;i<4&&br.length>0;i++){ let t=br[Math.floor(Math.random()*br.length)]; t.broken=false; t.type='stone'; t.hp=150*bossThornsMult(); t.maxHp=t.hp; t.healing=true; br=br.filter(c=>c!==t); } showToast("TRIVELLA: SCUDO DI ROCCIA!", "boss"); } },
-        { name: "Trapano Frenetico", action: (cells) => { localState.bossAttackTimer = Math.min(localState.bossAttackTimer, 40); localState.shake = 18; showToast("TRIVELLA: TRAPANO FRENETICO IN ARRIVO!", "boss"); } }
+        { name: "Scudo di Roccia", color: '#8a8a8a', action: (cells) => { let br=cells.filter(c=>c.broken); for(let i=0;i<4&&br.length>0;i++){ let t=br[Math.floor(Math.random()*br.length)]; t.broken=false; t.type='stone'; t.hp=150*bossThornsMult(); t.maxHp=t.hp; t.healing=true; br=br.filter(c=>c!==t); } showToast("TRIVELLA: SCUDO DI ROCCIA!", "boss"); } },
+        { name: "Trapano Frenetico", color: '#ffcc00', action: (cells) => { localState.bossAttackTimer = Math.min(localState.bossAttackTimer, 40); localState.shake = 18; showToast("TRIVELLA: TRAPANO FRENETICO IN ARRIVO!", "boss"); } }
       ]
     },
     { name: "Cubo Corrotto", hpMult: 26.0, minZone: 0,
@@ -1443,8 +1532,8 @@
           ctx.restore();
       },
       attacks: [
-        { name: "Raggio Devastante", action: (cells) => { localState.throwables = []; localState.shake=40; showToast("CUBO: RAGGIO DEVASTANTE, DANNI AZZERATI!", "boss"); } },
-        { name: "Replica Corrotta", action: (cells) => { let av=cells.filter(c=>!c.broken); for(let i=0;i<3&&av.length>0;i++){ let t=av[Math.floor(Math.random()*av.length)]; t.hp = Math.max(t.hp, 80*bossThornsMult()); t.maxHp = Math.max(t.maxHp, t.hp); t.flash=1; av=av.filter(c=>c!==t); } showToast("CUBO: REPLICA CORROTTA RINFORZA LA ROCCIA!", "boss"); } }
+        { name: "Raggio Devastante", color: '#ff0000', action: (cells) => { localState.throwables = []; localState.shake=40; showToast("CUBO: RAGGIO DEVASTANTE, DANNI AZZERATI!", "boss"); } },
+        { name: "Replica Corrotta", color: '#ff6666', action: (cells) => { let av=cells.filter(c=>!c.broken); for(let i=0;i<3&&av.length>0;i++){ let t=av[Math.floor(Math.random()*av.length)]; t.hp = Math.max(t.hp, 80*bossThornsMult()); t.maxHp = Math.max(t.maxHp, t.hp); t.flash=1; av=av.filter(c=>c!==t); } showToast("CUBO: REPLICA CORROTTA RINFORZA LA ROCCIA!", "boss"); } }
       ]
     },
     { name: "La Singolarità", hpMult: 55.0, minZone: 3,
@@ -1462,7 +1551,7 @@
           ctx.shadowBlur = 0; ctx.restore();
       },
       attacks: [
-        { name: "Dilatazione Temporale", action: () => { 
+        { name: "Dilatazione Temporale", color: '#c35cff', action: () => { 
             localState.droneSlowTimer = Math.round(300 * bossThornsMult()); // 5 secondi a 60fps
             localState.shake=30; document.getElementById('debuffOverlay').style.display='block'; document.getElementById('debuffOverlay').style.background='rgba(195, 92, 255, 0.2)';
             showToast("SINGOLARITÀ: DRONI RALLENTATI DEL 75%!", "boss"); 
@@ -1483,12 +1572,12 @@
           ctx.restore();
       },
       attacks: [
-        { name: "Distorsione Frattale", action: () => {
+        { name: "Distorsione Frattale", color: '#00fff0', action: () => {
             localState.debuffTimer = Math.round(300 * bossThornsMult());
             localState.shake = 25; document.getElementById('debuffOverlay').style.display='block'; document.getElementById('debuffOverlay').style.background='rgba(0, 255, 240, 0.2)';
             showToast("FRATTALE: POTENZA DIMEZZATA!", "boss");
         } },
-        { name: "Eco Ricorsiva", action: (cells) => { localState.shake = 20; let av = cells.filter(c=>!c.broken); av.forEach(c=>{ if(Math.random()<0.2) c.flash = 1; }); showToast("FRATTALE: ECO RICORSIVA SI PROPAGA!", "boss"); } }
+        { name: "Eco Ricorsiva", color: '#a300ff', action: (cells) => { localState.shake = 20; let av = cells.filter(c=>!c.broken); av.forEach(c=>{ if(Math.random()<0.2) c.flash = 1; }); showToast("FRATTALE: ECO RICORSIVA SI PROPAGA!", "boss"); } }
       ]
     },
     { name: "Custode di Cristallo", hpMult: 240.0, minZone: 5,
@@ -1512,8 +1601,8 @@
           ctx.restore();
       },
       attacks: [
-        { name: "Prisma Riflettente", action: () => { localState.throwables = []; localState.shake = 22; showToast("CUSTODE: PRISMA RIFLETTE I COLPI!", "boss"); } },
-        { name: "Cristallizzazione", action: (cells) => { let br=cells.filter(c=>c.broken); for(let i=0;i<5&&br.length>0;i++){ let t=br[Math.floor(Math.random()*br.length)]; t.broken=false; t.type='stone'; t.hp=260*bossThornsMult(); t.maxHp=t.hp; t.healing=true; br=br.filter(c=>c!==t); } showToast("CUSTODE: LE ROCCE SI CRISTALLIZZANO!", "boss"); } }
+        { name: "Prisma Riflettente", color: '#c9a6ff', action: () => { localState.throwables = []; localState.shake = 22; showToast("CUSTODE: PRISMA RIFLETTE I COLPI!", "boss"); } },
+        { name: "Cristallizzazione", color: '#8ef7c9', action: (cells) => { let br=cells.filter(c=>c.broken); for(let i=0;i<5&&br.length>0;i++){ let t=br[Math.floor(Math.random()*br.length)]; t.broken=false; t.type='stone'; t.hp=260*bossThornsMult(); t.maxHp=t.hp; t.healing=true; br=br.filter(c=>c!==t); } showToast("CUSTODE: LE ROCCE SI CRISTALLIZZANO!", "boss"); } }
       ]
     },
     { name: "Divoratore d'Ombra", hpMult: 480.0, minZone: 6,
@@ -1536,12 +1625,12 @@
           ctx.restore();
       },
       attacks: [
-        { name: "Fame Insaziabile", action: () => {
+        { name: "Fame Insaziabile", color: '#ff2b2b', action: () => {
             const ids = Object.keys(state.rawInventory).filter(k => k!=='cristallo_frenesia' && state.rawInventory[k].length>0);
             let stolen = 0; for(let i=0;i<3 && ids.length>0;i++){ const id = ids[Math.floor(Math.random()*ids.length)]; if(state.rawInventory[id].length>0){ state.rawInventory[id].pop(); stolen++; } }
             if(stolen>0) updateAllUI(); localState.shake = 26; showToast("DIVORATORE: HA DIVORATO PARTE DELLO ZAINO!", "boss");
         } },
-        { name: "Manto d'Ombra", action: () => {
+        { name: "Manto d'Ombra", color: '#c400c4', action: () => {
             localState.debuffTimer = Math.round(240 * bossThornsMult()); localState.droneSlowTimer = Math.round(180 * bossThornsMult());
             localState.shake = 22; document.getElementById('debuffOverlay').style.display='block'; document.getElementById('debuffOverlay').style.background='rgba(58, 13, 61, 0.35)';
             showToast("DIVORATORE: IL MANTO D'OMBRA AVVOLGE TUTTO!", "boss");
@@ -1786,13 +1875,13 @@
     // armeria anti-boss livello 2
     upgBossDmg2: 0,
     // impostazioni
-    optLowFX: false, optNoShake: false,
+    optLowFX: false, optNoShake: false, optNoFloatText: false, optNoBgFX: false, optLowGlow: false, optNoIconAnim: false, opt25D: true,
     // reattori
     specialPickaxesOwned: [], specialPickaxeEquipped: null, specialShopPool: [],
     // meccanismi (officina)
     mechanismsOwned: [],
     // NUOVI UPGRADE AVANZATI (Negozio, sezione "Potenziamenti Avanzati")
-    upgPower2: 0, upgMoney2: 0, upgLuck2: 0, upgBotSpeed2: 0, upgCritDmg2: 0
+    upgPower2: 0, upgMoney2: 0, upgLuck2: 0, upgBotSpeed2: 0, upgCritDmg2: 0, upgMoney3: 0, upgLuck3: 0
   };
   
   let localState = {
@@ -1800,6 +1889,9 @@
     hitMarkerX: 50, hitMarkerDir: 1, 
     bossActive: false, bossHp: 0, bossMaxHp: 0, bossAnimTimer: 0, bossTimer: 0, bossMaxTimer: 90*60, activeBossType: null,
     bossAttackTimer: 0, debuffTimer: 0, droneSlowTimer: 0,
+    // TELEGRAFO ATTACCHI BOSS: prima invisibili e improvvisi, ora ogni attacco viene
+    // "annunciato" con un avviso lampeggiante sul boss per dare al giocatore il tempo di reagire.
+    bossTelegraph: null, bossTelegraphTimer: 0, bossTelegraphMax: 1, bossBurstTimer: 0, bossBurstColor: null,
     mouseX: -100, mouseY: -100, swingTimer: 0, feverTimer: 0, maxFeverTimer: 360,
     swayAngle: 0, swayVelocity: 0, prevMouseX: -100, prevMouseY: -100,
     sellTarget: null,
@@ -1891,7 +1983,12 @@
         if (state.upgCritChain === undefined) state.upgCritChain = 0;
         if (state.upgThorns === undefined) state.upgThorns = 0;
         if (state.optLowFX === undefined) state.optLowFX = false;
+        if (state.opt25D === undefined) state.opt25D = true;
         if (state.optNoShake === undefined) state.optNoShake = false;
+        if (state.optNoFloatText === undefined) state.optNoFloatText = false;
+        if (state.optNoBgFX === undefined) state.optNoBgFX = false;
+        if (state.optLowGlow === undefined) state.optLowGlow = false;
+        if (state.optNoIconAnim === undefined) state.optNoIconAnim = false;
         if (state.specialPickaxesOwned === undefined) state.specialPickaxesOwned = [];
         if (state.specialPickaxeEquipped === undefined) state.specialPickaxeEquipped = null;
         if (state.specialShopPool === undefined) state.specialShopPool = [];
@@ -1902,6 +1999,8 @@
         if (state.upgLuck2 === undefined) state.upgLuck2 = 0;
         if (state.upgBotSpeed2 === undefined) state.upgBotSpeed2 = 0;
         if (state.upgCritDmg2 === undefined) state.upgCritDmg2 = 0;
+        if (state.upgMoney3 === undefined) state.upgMoney3 = 0;
+        if (state.upgLuck3 === undefined) state.upgLuck3 = 0;
         
         MINERALS.forEach(m => { if(!state.rawInventory[m.id]) state.rawInventory[m.id] = []; }); 
     } else {
@@ -1947,7 +2046,7 @@
     const t = document.getElementById(id); t.textContent = msg; t.classList.add('show');
     setTimeout(()=>t.classList.remove('show'), type === 'boss' ? 3000 : 1600);
   }
-  function addFloatingText(x, y, text, color) { localState.floatingTexts.push({ x, y, text, color, life: 1, vy: -1.5 }); }
+  function addFloatingText(x, y, text, color) { if(state.optNoFloatText) return; localState.floatingTexts.push({ x, y, text, color, life: 1, vy: -1.5 }); }
   function spawnCustomParticle(x, y, color, vy) { if(state.optLowFX && Math.random() < 0.55) return; localState.particles.push({ x: x, y: y, vx: (Math.random()-0.5)*2, vy: vy, life: 1, color: color, size: Math.random()*4+2, shape: 'square' }); }
   function spawnLightning(x1,y1,x2,y2,color){ localState.lightnings.push({x1,y1,x2,y2,life:1,color:color||'#7be3ff'}); }
   function spawnCritBurst(x,y,color){ localState.critBursts.push({x,y,life:1,color:color||'#fff'}); }
@@ -1959,7 +2058,7 @@
     if(!pick || pick.id === 'rusty') return;
     const pal = PICK_PIXEL_PALETTE[pick.id]; if(!pal) return;
     const col = pal.accent || pal.head;
-    const glow = pal.glow || 0;
+    const glow = state.optLowGlow ? 0 : (pal.glow || 0);
     const n = state.optLowFX ? (isCrit?2:1) : (isCrit ? 5 + Math.min(4, pal.level||0) : 2 + Math.min(2, pal.level||0));
     for(let i=0;i<n;i++){
       localState.particles.push({
@@ -2027,7 +2126,7 @@
     
     const veinCount = 5 + Math.floor(Math.random()*5) + state.mineExpansion;
     let pickPassiva = PICKAXES[state.pickaxeIdx].id;
-    let luckBoost = state.upgLuck * 0.15 + state.upgLuck2 * 0.10 + (pickPassiva === 'gold' ? 0.20 : 0) + getTrinketBonus('luck') + getRelicBonus('luck');
+    let luckBoost = state.upgLuck * 0.15 + state.upgLuck2 * 0.10 + state.upgLuck3 * 0.14 + (pickPassiva === 'gold' ? 0.20 : 0) + getTrinketBonus('luck') + getRelicBonus('luck');
 
     for(let i=0;i<veinCount;i++){
       let mineral = pickMineralWeighted(state.currentZone, luckBoost);
@@ -2136,6 +2235,7 @@
     localState.bossAttackFreqMult = attackFreqMult;
     localState.droneSlowTimer = 0;
     localState.bossCombo = 0; localState.bossComboTimer = 0;
+    localState.bossTelegraph = null; localState.bossTelegraphTimer = 0; localState.bossBurstTimer = 0;
     
     document.getElementById('btnResetMine').disabled = true; SFX.bossAlarm(); showToast(`ALLARME: ${localState.activeBossType.name.toUpperCase()} ATTACCA!`, "boss");
     const bossPanelEl = document.getElementById('bossPanel');
@@ -2151,7 +2251,7 @@
     return sum;
   }
   function getGlobalPowerMult() { return Math.pow(2, state.ascensionLevel) * (1 + state.cosmicUpgPower * 1.5) * (1 + state.upgPower2 * 0.10) * (1 + getTrinketBonus('power')) * (1 + getRelicBonus('power')); }
-  function getGlobalMoneyMult() { let m = Math.pow(2, state.ascensionLevel) * (1 + state.cosmicUpgMoney * 2) * (1 + state.upgMoney2 * 0.12); const pid = PICKAXES[state.pickaxeIdx].id; if(pid === 'celestial') m *= 1.5; if(pid === 'abyssal') m *= 1.35; if(pid === 'infinity') m *= 1.6; if(pid === 'creator') m *= 2; if(pid === 'transcendent') m *= 2.5; if(pid === 'ascendant') m *= 4; if(pid === 'omega_prime') m *= 3; return m * (1 + getTrinketBonus('money')) * (1 + getRelicBonus('money')); }
+  function getGlobalMoneyMult() { let m = Math.pow(2, state.ascensionLevel) * (1 + state.cosmicUpgMoney * 2) * (1 + state.upgMoney2 * 0.12) * (1 + state.upgMoney3 * 0.18); const pid = PICKAXES[state.pickaxeIdx].id; if(pid === 'celestial') m *= 1.5; if(pid === 'abyssal') m *= 1.35; if(pid === 'infinity') m *= 1.6; if(pid === 'creator') m *= 2; if(pid === 'transcendent') m *= 2.5; if(pid === 'ascendant') m *= 4; if(pid === 'omega_prime') m *= 3; return m * (1 + getTrinketBonus('money')) * (1 + getRelicBonus('money')); }
   function getCritDmgMult() { return 3 + getRelicBonus('critdmg') + state.upgCritDmg2 * 0.25; } // Reliquie sotterranee + upgrade LAMA AFFILATA
   function getSellMult() { let m = 1 + state.upgSellBoost * 0.05; if(PICKAXES[state.pickaxeIdx].id === 'copper') m *= 1.08; if(PICKAXES[state.pickaxeIdx].id === 'platinum') m *= 1.15; return m * (1 + getTrinketBonus('sell')); } // Bonus vendita
 
@@ -2581,13 +2681,58 @@
 
   function drawBoss(frame){
     if(!localState.bossActive) return; localState.bossAnimTimer += 0.1; const bx = canvas.width/2, by = 45 + Math.sin(localState.bossAnimTimer)*6;
+
+    // fase di carica: il boss lampeggia sempre più intensamente e mostra un'icona di avviso
+    // finché l'attacco annunciato non scatta davvero - così l'attacco non è più "invisibile".
+    if(localState.bossTelegraph){
+      const pct = 1 - (localState.bossTelegraphTimer / localState.bossTelegraphMax);
+      const pulse = 0.35 + 0.45 * Math.abs(Math.sin(frame * (0.35 + pct*0.5)));
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#ff2b2b'; ctx.shadowBlur = 16; ctx.shadowColor = '#ff2b2b';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ff2b2b';
+      ctx.beginPath(); ctx.arc(bx, by, 34 + pulse*6, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.font = "bold 16px 'Press Start 2P', monospace"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.shadowBlur = 10; ctx.shadowColor = '#ff2b2b'; ctx.globalAlpha = pulse + 0.3;
+      ctx.fillText('!', bx, by - 46);
+      ctx.restore();
+    }
     localState.activeBossType.draw(ctx, frame, bx, by);
-    
-    localState.bossAttackTimer--;
-    if(localState.bossAttackTimer <= 0) {
-        SFX.bossAttack(); let atk = localState.activeBossType.attacks[Math.floor(Math.random() * localState.activeBossType.attacks.length)];
+
+    // scarica di burst quando l'attacco scatta davvero: anello colorato che si espande e sfuma
+    if(localState.bossBurstTimer > 0){
+      const p = localState.bossBurstTimer / 24;
+      ctx.save();
+      ctx.globalAlpha = p * 0.65;
+      ctx.strokeStyle = localState.bossBurstColor || '#ff2b2b'; ctx.lineWidth = 4;
+      ctx.shadowBlur = 14; ctx.shadowColor = localState.bossBurstColor || '#ff2b2b';
+      ctx.beginPath(); ctx.arc(bx, by, 40 + (1-p) * 90, 0, Math.PI*2); ctx.stroke();
+      ctx.restore();
+      localState.bossBurstTimer--;
+    }
+
+    if(!localState.bossTelegraph){
+      localState.bossAttackTimer--;
+      // 55 frame prima dell'esecuzione vera, annuncia l'attacco scelto invece di scatenarlo subito
+      if(localState.bossAttackTimer <= 55) {
+        let atk = localState.activeBossType.attacks[Math.floor(Math.random() * localState.activeBossType.attacks.length)];
+        localState.bossTelegraph = atk; localState.bossTelegraphMax = localState.bossAttackTimer > 0 ? localState.bossAttackTimer : 55;
+        localState.bossTelegraphTimer = localState.bossTelegraphMax;
+        localState.bossAttackTimer = 0;
+        showToast(`${localState.activeBossType.name.toUpperCase()} STA PREPARANDO: ${atk.name.toUpperCase()}!`, "boss");
+        SFX.play(180, 'sawtooth', 0.18, 0.08, {glideTo:260});
+      }
+    } else {
+      localState.bossTelegraphTimer--;
+      if(localState.bossTelegraphTimer <= 0){
+        SFX.bossAttack(); const atk = localState.bossTelegraph;
         atk.action(localState.rock.cells);
-        localState.bossAttackTimer = (120 + Math.random()*240) * (localState.bossAttackFreqMult || 1); 
+        localState.bossBurstTimer = 24; localState.bossBurstColor = atk.color || '#ff2b2b';
+        localState.bossTelegraph = null;
+        localState.bossAttackTimer = (120 + Math.random()*240) * (localState.bossAttackFreqMult || 1);
+      }
     }
   }
 
@@ -2600,7 +2745,7 @@
         localState.bossHp -= t.damage; localState.shake = 10; SFX.hitCrit();
         addFloatingText(t.tx + (Math.random()*20-10), t.ty + (Math.random()*20-10), `-${formatNum(t.damage)}`, '#fff'); localState.throwables.splice(i, 1);
         if(localState.bossHp <= 0){
-          localState.bossActive = false; document.getElementById('debuffOverlay').style.display='none';
+          localState.bossActive = false; localState.bossTelegraph = null; localState.bossTelegraphTimer = 0; localState.bossBurstTimer = 0; document.getElementById('debuffOverlay').style.display='none';
           if(localState.pendingBossRockTimeout){ clearTimeout(localState.pendingBossRockTimeout); localState.pendingBossRockTimeout = null; }
           localState.throwables.length = 0; // svuota eventuali altri colpi ancora in coda: la vittoria è già assegnata
           let reward = Math.floor((650 + state.bossThreshold * 9 * (1+state.currentZone*0.6)) * getGlobalMoneyMult()); 
@@ -2731,6 +2876,7 @@
   ];
 
   function drawPixelPickaxeSprite(context, headColor, headShadow, handleColor, glow, level, accentColor, gemColor){
+    if(state.optLowGlow) glow = 0;
     const grid = PICK_SPRITE_GRIDS[level] || PICK_SPRITE_GRIDS[0];
     const rows = grid.length, cols = grid[0].length;
     const offX = -cols*PICK_PX/2, offY = -rows*PICK_PX/2;
@@ -2739,7 +2885,10 @@
       for(let c=0;c<cols;c++){
         const v = grid[r][c]; if(!v) continue;
         context.fillStyle = v===1 ? handleColor : v===2 ? headColor : v===3 ? headShadow : v===4 ? (accentColor||headShadow) : v===6 ? 'rgba(255,255,255,0.55)' : (gemColor||'#ffffff');
-        context.fillRect(Math.round(offX+c*PICK_PX), Math.round(offY+r*PICK_PX), PICK_PX, PICK_PX);
+        // +1 di "sovrapposizione" su ogni lato: alle scale non intere (es. l'anteprima 0.55x
+        // dell'enciclopedia) l'antialiasing tra due fillRect adiacenti lascia una fessura di
+        // sfondo visibile; sovrapponendo leggermente i quadretti la fessura sparisce.
+        context.fillRect(Math.round(offX+c*PICK_PX)-0.5, Math.round(offY+r*PICK_PX)-0.5, PICK_PX+1, PICK_PX+1);
       }
     }
     context.shadowBlur = 0;
@@ -2808,6 +2957,181 @@
       });
   }
 
+  // =====================================================================
+  //  2.5D / IMMERSIONE — tutto disegnato sul canvas esistente.
+  //  La faccia frontale di ogni cella resta ESATTAMENTE dov'è (la mira e i click
+  //  non cambiano): si aggiunge profondità con facce laterali estruse verso un
+  //  punto di fuga che segue il puntatore, caverna a strati in parallasse, pozzo
+  //  scuro dietro le celle rotte, luce di torcia e pulviscolo in primo piano.
+  // =====================================================================
+  const D25 = { camX:0, camY:0, kick:0, key:'', far:null, mid:null, fg:null, pat:null, occ:null, M:40 };
+  function d25On(){ return state.opt25D !== false; }
+  function d25Col(base, amt){ return (typeof base === 'string' && base[0] === '#' && base.length === 7) ? shadeColor(base, amt) : '#1a1424'; }
+
+  function d25Layer(w, h, base, kind, seed){
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    if(kind === 'fg'){
+      g.filter = 'blur(2px)'; g.fillStyle = '#05030a'; g.globalAlpha = 0.9;
+      const spikes = (x0, x1, fromTop) => {
+        for(let x = x0; x < x1; x += 12 + rnd()*16){
+          const len = 18 + rnd()*h*0.10, bw = 10 + rnd()*16, y0 = fromTop ? -4 : h + 4, y1 = fromTop ? len : h - len*0.7;
+          g.beginPath(); g.moveTo(x - bw/2, y0); g.lineTo(x + (rnd()-0.5)*5, y1); g.lineTo(x + bw/2, y0); g.fill();
+        }
+      };
+      spikes(0, w*0.24, true); spikes(w*0.76, w, true); spikes(0, w*0.2, false); spikes(w*0.8, w, false);
+      return c;
+    }
+    const far = kind === 'far';
+    g.globalAlpha = far ? 0.55 : 0.78; g.fillStyle = d25Col(base, far ? -78 : -92);
+    const spikes = (fromTop) => {
+      for(let x = -10; x < w + 10; x += (far ? 10 : 16) + rnd() * (far ? 18 : 30)){
+        const len = h * (far ? 0.12 : 0.19) * (0.35 + rnd()), bw = (far ? 8 : 14) + rnd() * (far ? 14 : 24);
+        const y0 = fromTop ? -3 : h + 3, y1 = fromTop ? len : h - len;
+        g.beginPath(); g.moveTo(x - bw/2, y0); g.lineTo(x + (rnd()-0.5)*6, y1); g.lineTo(x + bw/2, y0); g.fill();
+      }
+    };
+    spikes(true); spikes(false);
+    // pareti laterali sfumate
+    const gl = g.createLinearGradient(0, 0, w*0.16, 0); gl.addColorStop(0, 'rgba(0,0,0,0.65)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 1; g.fillStyle = gl; g.fillRect(0, 0, w*0.16, h);
+    const gr = g.createLinearGradient(w, 0, w*0.84, 0); gr.addColorStop(0, 'rgba(0,0,0,0.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(w*0.84, 0, w*0.16, h);
+    if(far){
+      // cristalli lontani che brillano appena
+      g.globalCompositeOperation = 'lighter'; g.shadowBlur = 10; g.shadowColor = d25Col(base, 70);
+      for(let i = 0; i < 16; i++){
+        const x = rnd()*w, y = h*0.1 + rnd()*h*0.8, r = 2 + rnd()*4;
+        g.globalAlpha = 0.18 + rnd()*0.2; g.fillStyle = d25Col(base, 80);
+        g.beginPath(); g.moveTo(x, y - r*1.6); g.lineTo(x + r, y); g.lineTo(x, y + r*1.6); g.lineTo(x - r, y); g.closePath(); g.fill();
+      }
+    }
+    return c;
+  }
+  function d25EnsureLayers(){
+    const W = canvas.width, H = canvas.height, M = D25.M;
+    const key = W + 'x' + H + '|' + (localState.bossActive ? 'boss' : state.currentZone);
+    if(D25.key === key && D25.far) return;
+    D25.key = key;
+    const base = localState.bossActive ? '#f05d3a' : ((currentZoneCache && currentZoneCache.rockBase) || '#5c5466');
+    D25.far = d25Layer(W + M*2, H + M*2, base, 'far', 1337);
+    D25.mid = d25Layer(W + M*2, H + M*2, base, 'mid', 7331);
+    D25.fg  = d25Layer(W + M*2, H + M*2, base, 'fg', 4242);
+    if(!D25.pat){
+      const pc = document.createElement('canvas'); pc.width = pc.height = 48; const pg = pc.getContext('2d');
+      for(let i = 0; i < 70; i++){ pg.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.25)'; pg.fillRect((Math.random()*48)|0, (Math.random()*48)|0, 1 + (Math.random()*2|0), 1 + (Math.random()*2|0)); }
+      D25.pat = ctx.createPattern(pc, 'repeat');
+    }
+  }
+
+  function d25Update(frame){
+    let tx, ty;
+    if(localState.mouseX >= 0 && localState.mouseY >= 0){
+      tx = (localState.mouseX / canvas.width - 0.5) * 2; ty = (localState.mouseY / canvas.height - 0.5) * 2;
+    } else { tx = Math.sin(frame * 0.006) * 0.35; ty = Math.cos(frame * 0.0047) * 0.2; } // respiro quando il puntatore è fuori
+    D25.camX += (tx - D25.camX) * 0.08; D25.camY += (ty - D25.camY) * 0.08;
+    D25.kick *= 0.86; if(D25.kick < 0.01) D25.kick = 0;
+  }
+
+  function d25DrawBackdrop(){
+    d25EnsureLayers(); const M = D25.M;
+    ctx.drawImage(D25.far, -M - D25.camX * 10, -M - D25.camY * 6);
+    ctx.drawImage(D25.mid, -M - D25.camX * 20, -M - D25.camY * 12);
+  }
+
+  function d25DrawDepth(frame){
+    const rock = localState.rock; if(!rock) return;
+    const W = canvas.width, H = canvas.height;
+    const occ = (D25.occ && D25.occ.length === COLS*ROWS) ? D25.occ : (D25.occ = new Uint8Array(COLS*ROWS)); occ.fill(0);
+    let any = false;
+    for(const c of rock.cells){ if(!c.broken && c.x < COLS && c.y < ROWS){ occ[c.y*COLS + c.x] = 1; any = true; } }
+    if(!any) return;
+    const solid = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && occ[y*COLS + x] === 1;
+    const vx = W/2 + D25.camX * W * 0.30, vy = H * 0.32 + D25.camY * H * 0.30;
+    const k = 0.055 * (1 + D25.kick * 1.4);
+    const rx = offsetX, ry = offsetY, rw = COLS*CELL, rh = ROWS*CELL;
+
+    // ombra del blocco sullo sfondo + fondo del pozzo
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 16; ctx.shadowOffsetX = -D25.camX * 7; ctx.shadowOffsetY = 7 - D25.camY * 5;
+    ctx.fillStyle = '#07040d'; ctx.fillRect(rx, ry, rw, rh); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
+    const pg = ctx.createRadialGradient(vx, vy, 0, vx, vy, Math.max(rw, rh) * 0.9);
+    pg.addColorStop(0, 'rgba(70,48,105,0.45)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = pg; ctx.fillRect(rx, ry, rw, rh);
+    if(D25.pat){ ctx.translate(-D25.camX * 5, -D25.camY * 5); ctx.fillStyle = D25.pat; ctx.fillRect(rx + 6, ry + 6, rw, rh); }
+    ctx.restore();
+
+    // facce laterali estruse (solo dove la cella confina col vuoto)
+    for(const c of rock.cells){
+      if(c.broken) continue;
+      const px = offsetX + c.x*CELL, py = offsetY + c.y*CELL;
+      const dx = (vx - (px + CELL/2)) * k, dy = (vy - (py + CELL/2)) * k;
+      const rk = currentZoneCache ? currentZoneCache.rockBase : '#5c5466';
+      if(c._d25k !== rk + c.type + (c.mineral||'')){
+        const baseCol = c.type === 'ore' ? (mineralById[c.mineral] ? mineralById[c.mineral].dark : rk) : rk;
+        c._d25k = rk + c.type + (c.mineral||'');
+        c._d25h = d25Col(baseCol, -40); c._d25t = d25Col(baseCol, -26); c._d25b = d25Col(baseCol, -58);
+      }
+      if(dx > 0.4 && !solid(c.x+1, c.y)){ ctx.fillStyle = c._d25h; ctx.beginPath(); ctx.moveTo(px+CELL, py); ctx.lineTo(px+CELL+dx, py+dy); ctx.lineTo(px+CELL+dx, py+CELL+dy); ctx.lineTo(px+CELL, py+CELL); ctx.fill(); }
+      else if(dx < -0.4 && !solid(c.x-1, c.y)){ ctx.fillStyle = c._d25h; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px+dx, py+dy); ctx.lineTo(px+dx, py+CELL+dy); ctx.lineTo(px, py+CELL); ctx.fill(); }
+      if(dy > 0.4 && !solid(c.x, c.y+1)){ ctx.fillStyle = c._d25b; ctx.beginPath(); ctx.moveTo(px, py+CELL); ctx.lineTo(px+dx, py+CELL+dy); ctx.lineTo(px+CELL+dx, py+CELL+dy); ctx.lineTo(px+CELL, py+CELL); ctx.fill(); }
+      else if(dy < -0.4 && !solid(c.x, c.y-1)){ ctx.fillStyle = c._d25t; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px+dx, py+dy); ctx.lineTo(px+CELL+dx, py+dy); ctx.lineTo(px+CELL, py); ctx.fill(); }
+    }
+
+    // occlusione ambientale nel pozzo: bordi scuri vicino alla roccia rimasta
+    if(!state.optLowFX){
+      for(let y = 0; y < ROWS; y++) for(let x = 0; x < COLS; x++){
+        if(solid(x, y)) continue;
+        const px = offsetX + x*CELL, py = offsetY + y*CELL;
+        if(solid(x, y-1)){ ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(px, py, CELL, 3); ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(px, py+3, CELL, 3); }
+        if(solid(x-1, y)){ ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(px, py, 3, CELL); ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(px+3, py, 3, CELL); }
+        if(solid(x+1, y)){ ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(px+CELL-3, py, 3, CELL); }
+      }
+    }
+  }
+
+  function d25DrawForeground(frame){
+    const M = D25.M, W = canvas.width, H = canvas.height;
+    if(D25.fg) ctx.drawImage(D25.fg, -M - D25.camX * 38, -M - D25.camY * 24);
+    if(state.optLowFX) return;
+    // particelle di polvere in primo piano, grandi e morbide (parallasse forte)
+    ctx.save();
+    for(let i = 0; i < 9; i++){
+      const sp = 0.12 + (i % 3) * 0.07;
+      const x = ((i * 131 + frame * sp * 0.6 - D25.camX * 46 * (1 + i % 2)) % (W + 40) + (W + 40)) % (W + 40) - 20;
+      const y = ((i * 71 + 400 - frame * sp * 0.35 - D25.camY * 30) % (H + 40) + (H + 40)) % (H + 40) - 20;
+      const r = 3 + (i % 4) * 1.6;
+      ctx.globalAlpha = 0.07 + (i % 3) * 0.03;
+      ctx.fillStyle = i % 2 ? '#ffe6b0' : '#cfd8ff';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function d25Light(frame){
+    const W = canvas.width, H = canvas.height;
+    const has = localState.mouseX >= 0 && localState.mouseY >= 0;
+    const lx = has ? localState.mouseX : W/2, ly = has ? localState.mouseY : H*0.45;
+    const fever = localState.feverTimer > 0;
+    const flick = 1 + Math.sin(frame*0.21)*0.025 + Math.sin(frame*0.37)*0.02;
+    const R = Math.max(W, H) * 0.66 * flick * (fever ? 1.25 : 1);
+    const g = ctx.createRadialGradient(lx, ly, R*0.12, lx, ly, R);
+    g.addColorStop(0, 'rgba(4,2,10,0)'); g.addColorStop(0.5, 'rgba(4,2,10,0.16)'); g.addColorStop(1, 'rgba(4,2,10,0.62)');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    if(!state.optLowGlow){
+      const tint = localState.bossActive ? '255,70,45' : (fever ? '255,70,220' : '255,175,80');
+      const g2 = ctx.createRadialGradient(lx, ly, 0, lx, ly, R*0.5);
+      g2.addColorStop(0, 'rgba(' + tint + ',0.17)'); g2.addColorStop(1, 'rgba(' + tint + ',0)');
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+  }
+
+  function d25PickShadow(){
+    if(localState.mouseX < 0 || localState.mouseY < 0) return;
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(localState.mouseX + 8 - D25.camX*4, localState.mouseY + 17 - D25.camY*3, 12, 4.5, 0, 0, Math.PI*2); ctx.fill(); ctx.restore();
+  }
+
   function renderCanvas(frame){
     ctx.save(); let curShake = state.optNoShake ? 0 : (localState.shake + (localState.feverTimer>0 ? 2 : 0));
     if(curShake > 0){ ctx.translate((Math.random()-0.5)*curShake, (Math.random()-0.5)*curShake); localState.shake *= 0.8; if(localState.shake<0.2) localState.shake=0; }
@@ -2816,6 +3140,7 @@
 
     // zona in cache globale, letta da drawCell per ogni cella
     currentZoneCache = ZONES.find(z => z.id === state.currentZone) || null;
+    const on25 = d25On(); if(on25){ d25Update(frame); d25DrawBackdrop(); }
 
     // pulviscolo ambientale
     if(!state.optLowFX){
@@ -2835,6 +3160,7 @@
     drawStaticGrid();
     ctx.drawImage(gridCanvas, 0, 0);
     
+    if(on25) d25DrawDepth(frame);
     if(localState.rock) for(const cell of localState.rock.cells) drawCell(cell, frame);
     syncSpectralPicks();
     drawBoss(frame); updateAndDrawBots(); updateAndDrawSpectralPicks(frame); updateAndDrawThrowables(); updateAndDrawLightnings(); updateAndDrawCritBursts(); emitPepitaSparkles();
@@ -2865,6 +3191,7 @@
       p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.vx *= 0.985; p.rot += p.spin; p.life -= 0.028;
     }
     ctx.shadowBlur = 0; ctx.globalAlpha = 1; localState.particles = localState.particles.filter(p=>p.life>0);
+    if(on25){ d25DrawForeground(frame); d25Light(frame); d25PickShadow(); }
     updateAndDrawFloatingTexts(); drawPlayerPickaxe(frame); ctx.restore();
   }
 
@@ -2885,7 +3212,7 @@
     const cx = Math.floor(rawX - offsetX) / CELL; 
     const cy = Math.floor(rawY - offsetY) / CELL;
     
-    localState.swingTimer = 8; const icx = Math.floor(cx); const icy = Math.floor(cy);
+    localState.swingTimer = 8; D25.kick = 1; const icx = Math.floor(cx); const icy = Math.floor(cy);
     
     const pick = PICKAXES[state.pickaxeIdx];
     let targetCells = [];
@@ -3139,8 +3466,8 @@
             discoveredMinerals: state.discoveredMinerals, discoveredBosses: state.discoveredBosses,
             trinketsOwned: state.trinketsOwned, trinketsEquipped: state.trinketsEquipped,
             upgCritChain: 0, upgThorns: 0, upgBossDmg2: 0,
-            upgPower2: 0, upgMoney2: 0, upgLuck2: 0, upgBotSpeed2: 0, upgCritDmg2: 0,
-            optLowFX: state.optLowFX, optNoShake: state.optNoShake,
+            upgPower2: 0, upgMoney2: 0, upgLuck2: 0, upgBotSpeed2: 0, upgCritDmg2: 0, upgMoney3: 0, upgLuck3: 0,
+            optLowFX: state.optLowFX, optNoShake: state.optNoShake, optNoFloatText: state.optNoFloatText, optNoBgFX: state.optNoBgFX, optLowGlow: state.optLowGlow, optNoIconAnim: state.optNoIconAnim, opt25D: state.opt25D,
             specialPickaxesOwned: state.specialPickaxesOwned, specialPickaxeEquipped: state.specialPickaxeEquipped, specialShopPool: [],
             eternalGears: state.eternalGears, mechanismsOwned: state.mechanismsOwned
         };
@@ -3292,7 +3619,9 @@
     if(type === 'thorns') { const cost = Math.round(25000 * Math.pow(4.4, state.upgThorns)); if(state.wallet >= cost && state.upgThorns < 8){ state.wallet-=cost; state.upgThorns++; } else { SFX.error(); } }
     if(type === 'critdmg2') { const cost = Math.round(30000 * Math.pow(4.1, state.upgCritDmg2)); if(state.wallet >= cost && state.upgCritDmg2 < 10){ state.wallet-=cost; state.upgCritDmg2++; } else { SFX.error(); } }
     if(type === 'money2') { const cost = Math.round(12000 * Math.pow(4, state.upgMoney2)); if(state.wallet >= cost && state.upgMoney2 < 10){ state.wallet-=cost; state.upgMoney2++; } else { SFX.error(); } }
+    if(type === 'money3') { if(state.upgMoney2 < 10) return; const cost = Math.round(500000 * Math.pow(4.5, state.upgMoney3)); if(state.wallet >= cost && state.upgMoney3 < 12){ state.wallet-=cost; state.upgMoney3++; } else { SFX.error(); } }
     if(type === 'luck2') { const cost = Math.round(9000 * Math.pow(4.3, state.upgLuck2)); if(state.wallet >= cost && state.upgLuck2 < 10){ state.wallet-=cost; state.upgLuck2++; } else { SFX.error(); } }
+    if(type === 'luck3') { if(state.upgLuck2 < 10) return; const cost = Math.round(400000 * Math.pow(4.6, state.upgLuck3)); if(state.wallet >= cost && state.upgLuck3 < 12){ state.wallet-=cost; state.upgLuck3++; } else { SFX.error(); } }
     if(type === 'botspeed2') { const cost = Math.round(15000 * Math.pow(4.1, state.upgBotSpeed2)); if(state.wallet >= cost && state.upgBotSpeed2 < 10){ state.wallet-=cost; state.upgBotSpeed2++; } else { SFX.error(); } }
     SFX.buy(); updateAllUI(); updateWallet();
   };
@@ -3336,8 +3665,18 @@
     html += `<div class="shop-section"><span class="sec-icon" style="background:var(--good);">ECO</span><div class="sec-text"><h3>ECONOMIA</h3><small>Crediti, vendita e fortuna sui minerali rari.</small></div></div>`;
     html += buildUpgCard({ icon:'BLK', color:'var(--good)', title:'MERCATO NERO', desc:'Aumenta i CR guadagnati da ogni vendita.', effectTxt:`+${state.upgSellBoost*5}% CR da vendita`, lvl:state.upgSellBoost, max:10, cost:4000*Math.pow(3.8,state.upgSellBoost), action:'sell', btnClass:'btn-good' });
     html += buildUpgCard({ icon:'AUR', color:'var(--good)', title:'INVESTIMENTO AUREO', desc:'Aumenta il moltiplicatore globale di Crediti.', effectTxt:`+${state.upgMoney2*12}% Crediti Globali`, lvl:state.upgMoney2, max:10, cost:Math.round(12000*Math.pow(4,state.upgMoney2)), action:'money2', btnClass:'btn-good' });
+    if(state.upgMoney2 >= 10) {
+      html += buildUpgCard({ icon:'AU2', color:'var(--legendary)', title:'INVESTIMENTO AUREO II', desc:"Si somma all'Investimento Aureo.", effectTxt:`+${state.upgMoney3*18}% Crediti Globali extra`, lvl:state.upgMoney3, max:12, cost:Math.round(500000*Math.pow(4.5,state.upgMoney3)), action:'money3', btnClass:'btn-legendary' });
+    } else {
+      html += `<div class="shop-card" style="border-color:var(--stone-1); opacity:0.7"><div><h3 style="color:var(--text-dim)"><span class="upg-icon" style="background:var(--stone-1);">LCK</span>INVESTIMENTO AUREO II</h3><p>Si sblocca portando l'INVESTIMENTO AUREO al Livello 10.</p></div><button class="btn" disabled>BLOCCATO</button></div>`;
+    }
     html += buildUpgCard({ icon:'LCK', color:'var(--epic)', title:'IDOLO FORTUNA', desc:'Aumenta le probabilità di minerali rari.', lvl:state.upgLuck, max:8, cost:3500*Math.pow(4.5,state.upgLuck), action:'luck', btnClass:'btn-epic' });
     html += buildUpgCard({ icon:'6TH', color:'var(--epic)', title:'SESTO SENSO', desc:"Ulteriore fortuna, si somma all'Idolo Fortuna.", lvl:state.upgLuck2, max:10, cost:Math.round(9000*Math.pow(4.3,state.upgLuck2)), action:'luck2', btnClass:'btn-epic' });
+    if(state.upgLuck2 >= 10) {
+      html += buildUpgCard({ icon:'7TH', color:'var(--legendary)', title:'SETTIMO SENSO', desc:'Ulteriore fortuna, si somma al Sesto Senso.', lvl:state.upgLuck3, max:12, cost:Math.round(400000*Math.pow(4.6,state.upgLuck3)), action:'luck3', btnClass:'btn-legendary' });
+    } else {
+      html += `<div class="shop-card" style="border-color:var(--stone-1); opacity:0.7"><div><h3 style="color:var(--text-dim)"><span class="upg-icon" style="background:var(--stone-1);">LCK</span>SETTIMO SENSO</h3><p>Si sblocca portando il SESTO SENSO al Livello 10.</p></div><button class="btn" disabled>BLOCCATO</button></div>`;
+    }
     html += buildUpgCard({ icon:'FEV', color:'var(--epic)', title:'BATTERIA FRENESIA', desc:'Allunga la durata della Frenesia del Caos.', lvl:state.upgFeverTime, max:5, cost:8000*Math.pow(4.5,state.upgFeverTime), action:'fever', btnClass:'btn-epic' });
 
     html += `<div class="shop-section"><span class="sec-icon" style="background:var(--cosmic);">BOT</span><div class="sec-text"><h3>AUTOMAZIONE</h3><small>Potenzia i tuoi droni minatori.</small></div></div>`;
@@ -3539,7 +3878,15 @@
       c.innerHTML = html || `<div class="empty-msg">Niente da mostrare.</div>`;
       // anteprime dopo insert DOM
       if(encTab === 'pickaxes'){
-          PICKAXES.forEach(p => { if(!state.ownedPickaxes.includes(p.id)) return; const cv = document.getElementById('encPick_'+p.id); if(!cv) return; const cctx = cv.getContext('2d'); cctx.clearRect(0,0,46,46); cctx.save(); cctx.translate(23,30); cctx.scale(0.55,0.55); p.draw(cctx, 0); cctx.restore(); });
+          PICKAXES.forEach(p => { if(!state.ownedPickaxes.includes(p.id)) return; const cv = document.getElementById('encPick_'+p.id); if(!cv) return; const cctx = cv.getContext('2d'); cctx.clearRect(0,0,46,46);
+            // Disegnare a scala 0.55 (rimpicciolita) creava fessure visibili tra i rettangoli
+            // adiacenti dei picconi (antialiasing su coordinate frazionarie sotto 1x). Per
+            // evitarlo disegniamo prima il piccone a grandezza piena su un canvas offscreen,
+            // poi lo rimpiccioliamo con drawImage: il downscale raster non lascia fessure.
+            const off = document.createElement('canvas'); off.width = 84; off.height = 84;
+            const octx = off.getContext('2d'); octx.save(); octx.translate(42,55); p.draw(octx, 0); octx.restore();
+            cctx.imageSmoothingEnabled = true; cctx.drawImage(off, 0, 0, 84, 84, 0, 0, 46, 46);
+          });
       } else if(encTab === 'bosses'){
           BOSSES.forEach(b => { if(!state.discoveredBosses.includes(b.name)) return; const cv = document.getElementById('encBoss_'+b.name.replace(/\s/g,'')); if(!cv) return; const cctx = cv.getContext('2d'); cctx.save(); cctx.translate(30,30); b.draw(cctx, 0, 0, 0); cctx.restore(); });
       }
@@ -3665,7 +4012,7 @@
     if(localState.bossActive && frame % 60 === 0) {
         localState.bossTimer -= 60; document.getElementById('bossTimerTxt').textContent = 'T: ' + Math.ceil(localState.bossTimer/60) + 's';
         if(localState.bossTimer <= 0){
-          localState.bossActive = false; document.getElementById('debuffOverlay').style.display = 'none';
+          localState.bossActive = false; localState.bossTelegraph = null; localState.bossTelegraphTimer = 0; localState.bossBurstTimer = 0; document.getElementById('debuffOverlay').style.display = 'none';
           if(localState.pendingBossRockTimeout){ clearTimeout(localState.pendingBossRockTimeout); localState.pendingBossRockTimeout = null; }
           showToast(`${localState.activeBossType.name.toUpperCase()} È FUGGITO!`, "boss");
           state.mineralsBrokenCount = 0; updateBossUI(); triggerZoneTransition(newRock);
