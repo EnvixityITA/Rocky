@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0714">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACh0lEQVR4nO2bvy9DURTHv9oOGJCQSDBIpJuFv8Bu6GzEWBKTAStTN4xi9CeIQSKxmyRIDCI0ET8iIoooBo7mnfb2nr53b3945zPVu7+Od77nvHNvXwEl3rT5XiCZaP+KMr74+erVxoTPyVsBZ3dX6un+nuGq7TePF6L1XClDFRB1Au55m4ejwhUSVQmqgFoHmGLdt+c5tlwhVYYqQNqx3rEuhZTwUSwErqeSHYG/TYpQBdg6tJrnTZgUEXsFpKQd/5vnCVWAqcFW21/vpwEAe7uXAICZ3JtLu8ogz5+cnov661NASJkCpFm/UZ5Ppwer9ifPk900nv4vzQEMYw6wZX3fnpfCY53bzZXAUQU02gATttjnsR4WVQB9iHp66wqT522xLoU/DVQBjTaAZ2de6bmKdROxV8BfVUSxUe9T3fH8z67uaKCjQu8Sruyi9TUH/FK3HEB3vnsxBwA4Xs0G2jP54P6eFOFbkaoAfqHw/ux0gaeXOwAlz3Myt5XH8dzQ1dnn1C5CFdCohUeXNwEAIwtZS0+/qAL4BYrZsDFH45sNk12qAFcT0R1e39gKXJ+fm3W1hBdUAfSBamPpuQCPKe75ZkVPhRk15wBTrLcqsVdA2fdlPAeY6gGbEij7Uzt/GtDegFeC/FzAtP7D4RiA0jdUU2v3Ve0kNAcwjG+IhFUC97RtXNhd385SL4DwnidUAbYOpATuGbrD0xNDAIDtg6tAu9STUfcetnlt7wvGXgHiOoDHFHmeU6snfXleiirA1sG2R6DY93VmZ4LXAZMrZ4F2fVdYiLO3xeutAKoDwnqeUAVEnUBaMbpCWuFJUQW4mkh6kmRTiPQ5rr8ac4T+ctTn5IrS/HwDvH0kQ4YLu8kAAAAASUVORK5CYII=">
-<title>Rocky di Inv - V6 OTTIMIZZATO</title>
+<title>Rocky di Inv</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -878,6 +878,235 @@
   body.opt-no-bgfx .rock-wrap::after { animation: none !important; }
   body.opt-no-icon-anim .side-btn:hover .pxicon i, body.opt-no-icon-anim .side-btn.active .pxicon i,
   body.opt-no-icon-anim .side-btn:hover .side-icon > span, body.opt-no-icon-anim .side-btn.active .side-icon > span { animation: none !important; }
+
+  /* ===== V7: PROFONDITA' 3D =====
+     Solo box-shadow/gradienti: nessun transform sui contenitori, quindi modali, mira del canvas
+     e clip-path restano intatti. Luce da alto-sinistra: filo chiaro sopra, spessore scuro sotto. */
+  :root {
+    --bevel-in: inset 0 2px 0 rgba(255,255,255,0.10), inset 2px 0 0 rgba(255,255,255,0.04), inset 0 -3px 0 rgba(0,0,0,0.42), inset -2px 0 0 rgba(0,0,0,0.25);
+    --extrude: 0 1px 0 #0b0716, 0 2px 0 #09050f, 0 3px 0 #08040d, 0 4px 0 #06030a, 0 5px 0 #050308, 0 16px 22px -6px rgba(0,0,0,0.7), 0 30px 44px -16px rgba(0,0,0,0.5);
+  }
+  body::before {
+    content: ''; position: fixed; left: -60%; right: -60%; bottom: -8vh; height: 62vh; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(245,192,87,0.17) 1px, transparent 1px), linear-gradient(90deg, rgba(245,192,87,0.17) 1px, transparent 1px);
+    background-size: 56px 56px; transform: perspective(420px) rotateX(64deg); transform-origin: 50% 100%;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 85%); mask-image: linear-gradient(to top, #000 0%, transparent 85%);
+  }
+  body.opt-no-bgfx::before { display: none; }
+  .panel {
+    background-image: linear-gradient(158deg, rgba(255,255,255,0.065) 0%, rgba(255,255,255,0) 36%, rgba(0,0,0,0.30) 100%), var(--tex-noise);
+    box-shadow: var(--bevel-in), var(--extrude);
+  }
+  .rock-wrap { box-shadow: var(--bevel-in), var(--extrude); }
+  .zone-header { box-shadow: inset 0 3px 8px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.06); }
+  .sidebar { box-shadow: 8px 0 28px rgba(0,0,0,0.6), inset -2px 0 0 rgba(255,255,255,0.045); }
+  .shop-card, .trinket-card, .encyclopedia-card { box-shadow: inset 0 2px 0 rgba(255,255,255,0.07), inset 0 -3px 0 rgba(0,0,0,0.32), 0 4px 0 var(--border), 0 10px 14px -6px rgba(0,0,0,0.5); }
+  .btn {
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.05) 46%, rgba(0,0,0,0.24) 100%), var(--tex-noise);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.34), inset 0 -3px 0 rgba(0,0,0,0.36), 0 4px 0 var(--border), 0 9px 12px -3px rgba(0,0,0,0.5);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.45);
+  }
+  .btn:hover:not(:disabled) { box-shadow: inset 0 2px 0 rgba(255,255,255,0.42), inset 0 -3px 0 rgba(0,0,0,0.36), 0 6px 0 var(--border), 0 14px 16px -4px rgba(0,0,0,0.55); }
+  .btn:active:not(:disabled) { box-shadow: inset 0 3px 6px rgba(0,0,0,0.5), 0 0 0 var(--border); }
+  .zone-btn { box-shadow: inset 0 2px 0 rgba(255,255,255,0.3), inset 0 -2px 0 rgba(0,0,0,0.35), 0 3px 0 var(--border); }
+  .canvas-container::after {
+    box-shadow: inset 0 0 70px rgba(0,0,0,0.62), inset 0 14px 28px rgba(0,0,0,0.45), inset 0 -8px 20px rgba(0,0,0,0.38), inset 0 0 0 2px rgba(255,255,255,0.05);
+    background: linear-gradient(165deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 22%);
+  }
+
+  /* ===== V7: LAYOUT & UI =====
+     Sidebar piu' ordinata (icone su piastrella, gruppi, stato attivo con barra luminosa), portafogli
+     leggibili, indicatori piu' chiari, laboratorio a due colonne, impostazioni centrate. Niente transform
+     sugli antenati e nessun overflow nuovo sui pannelli: modali e tooltip non vengono ritagliati. */
+  * { scrollbar-width: thin; scrollbar-color: var(--stone-1) var(--bg-deep); }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--stone-1); border: 2px solid var(--bg-deep); }
+  button:focus-visible, .side-btn:focus-visible { outline: 2px solid var(--cosmic); outline-offset: 2px; }
+  .empty-msg { border: 2px dashed rgba(255,255,255,0.09); margin: 4px 0; background: rgba(0,0,0,0.12); }
+  .gauge-track { height: 22px; box-shadow: inset 0 3px 6px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.06); }
+  .zone-header { background-image: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0) 60%); }
+  .zone-title { letter-spacing: 1.5px; text-shadow: 2px 2px 0 var(--border), 0 0 12px rgba(245,192,87,0.3); }
+  .settings-row:hover { border-color: var(--stone-1); }
+  .shop-grid { gap: 18px; }
+
+  @media (min-width: 901px) {
+    .main-content { padding-top: 26px; }
+    .sidebar-wallets { padding: 16px 14px; gap: 10px; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0)); }
+    .sidebar-wallets .wallet { font-size: 8px; letter-spacing: 1px; padding: 10px 12px 10px 18px; gap: 6px; }
+    .sidebar-wallets .wallet span { font-size: 17px; letter-spacing: 0.5px; }
+    .sidebar-nav { padding: 12px 10px; gap: 5px; }
+    .side-btn { gap: 12px; padding: 9px 10px; border-left-width: 4px; }
+    .side-btn .side-icon { width: 34px; height: 34px; background: rgba(0,0,0,0.3); box-shadow: inset 0 2px 0 rgba(0,0,0,0.45), 0 1px 0 rgba(255,255,255,0.05); }
+    .side-btn:hover:not(.active) { transform: translateX(2px); }
+    .side-btn.active { background: linear-gradient(90deg, rgba(77,216,240,0.18), rgba(77,216,240,0) 90%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), -4px 0 14px -4px rgba(77,216,240,0.55); }
+    .side-btn.side-cosmic.active { background: linear-gradient(90deg, rgba(241,79,201,0.20), rgba(241,79,201,0) 90%); box-shadow: -4px 0 14px -4px rgba(241,79,201,0.55); }
+    .side-btn[data-tab="encyclopedia"] { margin-top: 12px; position: relative; }
+    .side-btn[data-tab="encyclopedia"]::before { content: ''; position: absolute; left: 6px; right: 6px; top: -8px; height: 2px; background: var(--border); box-shadow: 0 1px 0 rgba(255,255,255,0.06); }
+    .sidebar-footer { background: rgba(0,0,0,0.2); }
+    .lab-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; align-items: start; }
+    .refine-panel { position: sticky; top: 16px; }
+    #settings { max-width: 920px; margin-left: auto; margin-right: auto; }
+  }
+  @media (max-width: 900px) {
+    .btn { min-height: 40px; }
+    .side-btn { padding: 14px 12px; }
+    .wallet span { font-size: 12px; }
+  }
+
+  /* ===== V8: RESTYLING GENERALE =====
+     Direzione: caverna profonda illuminata da una torcia calda. Palette un filo piu' scura e con testo
+     piu' leggibile, pannelli meno "rumorosi" (niente luccichii e lampeggi continui), gerarchia piu' chiara
+     su titoli/numeri, cornice del canvas in pietra, indicatori con luce propria. */
+  :root {
+    --bg-deep: #08050f; --bg-panel: #171026; --bg-panel-2: #21183a;
+    --stone-1: #4b4368; --stone-2: #302842;
+    --amber: #f7c65e; --text: #f2f0f9; --text-dim: #aba4c3;
+    --torch: 255,168,76;
+  }
+  ::selection { background: var(--amber); color: #1c1204; }
+  body {
+    background-image:
+      radial-gradient(ellipse 85% 55% at 50% 110%, rgba(var(--torch),0.11), transparent 70%),
+      radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.62) 100%),
+      radial-gradient(circle at 50% -12%, #2b2049 0%, var(--bg-deep) 62%);
+    background-attachment: fixed, fixed, scroll;
+  }
+  body::before { opacity: 0.5; }
+
+  /* pannelli: via sheen e blink continui, titoli con filetto a due toni */
+  .panel::after, .rock-wrap::before { animation: none; display: none; }
+  .panel h2 { font-size: 11px; letter-spacing: 1.2px; padding-bottom: 13px; margin-bottom: 14px; }
+  .panel h2::before { animation: none; width: 7px; height: 7px; box-shadow: 0 0 8px currentColor; }
+  .panel h2::after {
+    width: 100%; height: 2px; opacity: 0.9; box-shadow: none;
+    background: linear-gradient(90deg, currentColor 0, currentColor 44px, rgba(255,255,255,0.08) 44px, rgba(255,255,255,0.02) 100%);
+  }
+  small.help { color: var(--text-dim); font-size: 17px; }
+
+  /* ingresso delle card: una breve salita, senza rotazioni ne' ritardi a cascata
+     (il vecchio effetto "a caduta" si ripeteva a ogni acquisto e distraeva) */
+  @keyframes v8Rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .shop-grid > *, .module-grid > * { animation: v8Rise 0.22s ease-out backwards; }
+  .shop-grid > *:nth-child(n), .module-grid > *:nth-child(n) { animation-delay: 0s; }
+
+  /* sidebar */
+  .brand-word {
+    font-size: 22px; letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff3bd 0%, #f7c65e 46%, #e08a2e 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    text-shadow: none; filter: drop-shadow(2px 2px 0 #050308) drop-shadow(0 0 12px rgba(247,198,94,0.35));
+  }
+  .side-btn { font-size: 10px; letter-spacing: 0.6px; line-height: 1.5; }
+  .side-btn.active { color: #fff; }
+  .wallet { background-image: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.2)), var(--tex-noise); }
+  .wallet span { letter-spacing: 0.5px; }
+
+  /* cornice della miniera: bordo in pietra, bagliore caldo di torcia */
+  .rock-wrap { background-image: radial-gradient(ellipse at 50% 0%, rgba(var(--torch),0.08), transparent 60%), repeating-linear-gradient(70deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 22px); }
+  .canvas-container { outline: 3px solid var(--stone-1); outline-offset: 3px; }
+  .canvas-container.fever-active { outline-color: var(--legendary); }
+  @keyframes canvasAmbientGlow {
+    0%,100% { box-shadow: 0 0 0 3px var(--bg-deep), 0 0 22px rgba(247,198,94,0.10), inset 0 0 40px rgba(0,0,0,0.5); }
+    50%     { box-shadow: 0 0 0 3px var(--bg-deep), 0 0 36px rgba(247,198,94,0.22), inset 0 0 40px rgba(0,0,0,0.5); }
+  }
+  .zone-title { font-size: 12px; }
+  .zone-btn { min-width: 34px; }
+
+  /* indicatori: zona di precisione a strisce con alone, lancetta ben visibile */
+  .gauge-zone, .lab-zone {
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 6px), var(--good);
+    opacity: 0.8; box-shadow: 0 0 10px rgba(77,227,160,0.45);
+  }
+  .lab-zone.core { background: repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 6px), #ffe37a; opacity: 0.95; box-shadow: 0 0 10px rgba(255,227,122,0.6); }
+  .gauge-marker { width: 5px; background: #fff6d6; box-shadow: 0 0 0 1px #000, 0 0 10px var(--amber); }
+  .lab-needle { width: 5px; background: #fff; box-shadow: 0 0 0 1px #000, 0 0 10px var(--ember); }
+  .combo-bar-fill { box-shadow: 0 0 12px rgba(241,79,201,0.55); }
+
+  /* card negozio / reliquie / enciclopedia */
+  .shop-card, .trinket-card, .encyclopedia-card { background-image: linear-gradient(160deg, rgba(255,255,255,0.055), rgba(255,255,255,0) 42%), var(--tex-noise); }
+  .shop-card h3 { line-height: 1.55; letter-spacing: 0.4px; }
+  .shop-card p { font-size: 19px; }
+  .shop-card small { color: var(--text-dim); font-size: 16px; }
+  .upg-lvl-row .upg-lvl-fill { background: linear-gradient(180deg, #ffe08a, var(--amber) 50%, var(--amber-dim)); box-shadow: 0 0 8px rgba(247,198,94,0.4); }
+  .enc-desc { font-size: 18px; }
+  .inv-row { padding: 7px 6px; transition: background 0.12s; }
+  .inv-row:hover { background: rgba(255,255,255,0.045); }
+
+  /* bottoni, notifiche */
+  .btn { letter-spacing: 0.4px; }
+  .btn:disabled { filter: saturate(0.45); }
+  .toast { letter-spacing: 0.5px; box-shadow: 0 4px 0 #050308, 0 0 18px rgba(0,0,0,0.5); }
+  .toast.boss { box-shadow: 0 4px 0 #050308, 0 0 22px rgba(239,91,71,0.55); }
+
+  /* accessibilita': niente animazioni ambientali per chi le ha disattivate nel sistema */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    #bgSparkles { display: none; }
+  }
+
+  /* ===== V11: RESTYLING UI / ICONE / LAYOUT =====
+     Resta pixel-art: piastre in pietra con rivetti, slot incassati per le icone, sprite 12x12
+     nuovi, layout miniera a due colonne, tab segmentate. Solo CSS + sprite: la logica non cambia. */
+  :root { --rivet: #6d5a8f; --slot: #0d0816; }
+
+  .sidebar { width: 268px; }
+  .sidebar-brand { padding: 20px 18px 16px; background: linear-gradient(180deg, rgba(247,198,94,0.07), transparent); }
+  .sidebar-nav { padding: 12px 10px; gap: 6px; }
+  .side-btn { border: 2px solid transparent; border-left-width: 4px; padding: 8px 10px; gap: 12px; font-size: 9px; line-height: 1.6; position: relative; }
+  .side-btn .side-icon { width: 40px; height: 40px; background: var(--slot); box-shadow: inset 2px 2px 0 rgba(0,0,0,0.6), inset -2px -2px 0 rgba(255,255,255,0.06), 0 0 0 2px #050308; }
+  .side-btn .side-icon .pxicon { display: none; }
+  .side-btn .side-icon svg { width: 30px; height: 30px; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5)); transition: transform 0.15s steps(3); }
+  .side-btn:hover:not(.active) { background: rgba(255,255,255,0.04); transform: none; }
+  .side-btn:hover .side-icon svg { transform: translateY(-2px); }
+  .side-btn.active { background: linear-gradient(90deg, rgba(247,198,94,0.16), rgba(247,198,94,0) 92%); border-color: rgba(247,198,94,0.3); border-left-color: var(--amber); color: #fff; box-shadow: none; }
+  .side-btn.active .side-icon { background: #2a1d10; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5), 0 0 0 2px var(--amber); }
+  .side-btn.side-cosmic.active { background: linear-gradient(90deg, rgba(241,79,201,0.18), transparent 92%); border-color: rgba(241,79,201,0.4); border-left-color: var(--legendary); }
+  .side-btn.side-cosmic.active .side-icon { background: #2a1030; box-shadow: inset 2px 2px 0 rgba(0,0,0,0.5), 0 0 0 2px var(--legendary); }
+  .side-btn.active::after { content: ""; margin-left: auto; width: 8px; height: 10px; background: var(--amber); clip-path: polygon(0 0, 100% 50%, 0 100%); flex-shrink: 0; }
+  .side-btn.side-cosmic.active::after { background: var(--legendary); }
+
+  .wallet { flex-direction: row !important; align-items: center; gap: 8px; padding: 9px 12px 9px 16px; }
+  .wallet .wico { width: 22px; height: 22px; flex-shrink: 0; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.5)); }
+  .wallet span, .sidebar-wallets .wallet span { margin-left: auto; font-size: 15px; }
+  .sidebar-wallets .wallet { font-size: 8px; }
+  .ascension-badge, .buff-badge { border-radius: 0; box-shadow: 0 2px 0 #050308, 0 0 10px rgba(241,79,201,0.45); }
+
+  .panel, .rock-wrap {
+    background-image:
+      linear-gradient(var(--rivet), var(--rivet)), linear-gradient(var(--rivet), var(--rivet)),
+      linear-gradient(var(--rivet), var(--rivet)), linear-gradient(var(--rivet), var(--rivet)),
+      linear-gradient(158deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 36%, rgba(0,0,0,0.3) 100%), var(--tex-noise);
+    background-repeat: no-repeat;
+    background-size: 4px 4px, 4px 4px, 4px 4px, 4px 4px, auto, auto, auto;
+    background-position: 7px 7px, calc(100% - 7px) 7px, 7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), 0 0, 0 0, 0 0;
+    outline: 2px solid rgba(255,255,255,0.045); outline-offset: -9px;
+  }
+  .panel { padding: 22px 24px; }
+  .panel h2 { font-size: 12px; }
+
+  @media (min-width: 1100px) {
+    .mine-layout { display: grid; grid-template-columns: minmax(0, 920px) minmax(340px, 420px); justify-content: center; gap: 24px; align-items: start; }
+    .rock-wrap { max-width: none; min-width: 0; width: 100%; }
+    .hud { max-width: none; min-width: 0; width: 100%; gap: 14px; }
+  }
+
+  .shop-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .shop-card, .trinket-card, .encyclopedia-card { border-left-width: 6px; padding: 16px 16px 16px 14px; }
+  .shop-card h3 { font-size: 11px; margin: 0 0 8px; }
+  .shop-card > .btn { width: 100%; }
+
+  .enc-subnav { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 16px; padding: 5px; background: var(--slot); border: 2px solid #050308; box-shadow: inset 0 3px 0 rgba(0,0,0,0.55); }
+  .tab-btn { flex: 1 1 auto; font-size: 9px; padding: 12px 10px; }
+  .tab-btn.active { background: var(--bg-panel-2); color: var(--amber); box-shadow: inset 0 -4px 0 var(--amber); animation: none; }
+
+  .zone-btn { min-width: 40px; min-height: 36px; }
+  .settings-row { background: rgba(0,0,0,0.18); padding: 12px 14px; margin-bottom: 8px; }
+  .settings-row .btn { min-width: 84px; }
+
+  header.mobile-header .sidebar-toggle { font-size: 0; width: 48px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  header.mobile-header .sidebar-toggle::before { content: ""; width: 20px; height: 4px; background: var(--amber); box-shadow: 0 -8px 0 var(--amber), 0 8px 0 var(--amber); }
+  @media (max-width: 900px) { .side-btn .side-icon { width: 36px; height: 36px; } .side-btn .side-icon svg { width: 26px; height: 26px; } }
 </style>
 </head>
 <body>
@@ -969,7 +1198,7 @@
       <button class="side-btn" data-tab="settings"><span class="side-icon"><span class="pxicon icon-gear"><i></i><i></i><i></i><i></i><i></i></span></span>IMPOSTAZIONI</button>
     </nav>
     <div class="sidebar-footer">
-      <div style="color:var(--text-dim); font-size:12px; text-align:center;">v6 OTTIMIZZATO</div>
+      <div style="color:var(--text-dim); font-size:12px; text-align:center;">v11</div>
     </div>
   </aside>
   <main class="main-content">
@@ -1314,6 +1543,115 @@
       if(level>=3) SFX.play(2093, 'sine', 0.5, 0.05, {delay:0.35});
     }
   };
+  // ===== campioni Mixkit (https://mixkit.co/free-sound-effects/game/) =====
+  // Ogni voce: id Mixkit, volume (0-1), rate base, durata massima in secondi (0 = intero), variazione di pitch.
+  // Per cambiare un suono basta sostituire l'id o ritoccare i parametri qui sotto.
+  const MIXKIT_URL = id => 'https://assets.mixkit.co/active_storage/sfx/' + id + '/' + id + '-preview.mp3';
+  const SAMPLES = {
+    hit:        { id: 2072, vol: 0.45, rate: 1.0,  max: 0.35, vary: 0.10 }, // Small hit in a game
+    hitCrit:    { id: 2047, vol: 0.60, rate: 1.0,  max: 0.60, vary: 0.05 }, // Martial arts fast punch
+    break:      { id: 210,  vol: 0.35, rate: 1.1,  max: 0.45, vary: 0.10 }, // Arcade mechanical bling (drone: roccia distrutta)
+    botMine:    { id: 237,  vol: 0.22, rate: 1.15, max: 0.20, vary: 0.15 }, // Video game retro click (drone: colpo)
+    explosion:  { id: 1698, vol: 0.70, rate: 1.0,  max: 1.60, vary: 0.04 }, // Arcade game explosion echo
+    bossAlarm:  { id: 228,  vol: 0.60, rate: 1.0,  max: 2.50, vary: 0.00 }, // Ominous drums
+    bossAttack: { id: 2187, vol: 0.75, rate: 1.0,  max: 1.40, vary: 0.04 }, // Low explosion indoors
+    buy:        { id: 2069, vol: 0.55, rate: 1.0,  max: 0.90, vary: 0.03 }, // Winning a coin, video game
+    error:      { id: 2042, vol: 0.45, rate: 1.0,  max: 0.70, vary: 0.00 }, // Player losing or failing
+    feverStart: { id: 270,  vol: 0.60, rate: 1.0,  max: 2.00, vary: 0.00 }, // Fantasy game success notification
+    ascend:     { id: 2059, vol: 0.70, rate: 1.0,  max: 0,    vary: 0.00 }, // Game level completed
+    special:    { id: 257,  vol: 0.40, rate: 1.0,  max: 0.90, vary: 0.04 }, // Magic sweep game trophy
+    pickEquip:  { id: 254,  vol: 0.55, rate: 1.0,  max: 1.50, vary: 0.00 }  // Unlock new item game notification
+  };
+  const POOL_SIZE = 4;
+  const samplePool = {};   // chiave -> { els: [Audio], next: 0, ok: bool }
+  const sampleFailed = new Set();
+
+  function initSamples(){
+    Object.keys(SAMPLES).forEach(key => {
+      const def = SAMPLES[key];
+      const entry = { els: [], next: 0, ok: false };
+      samplePool[key] = entry;
+      for(let i=0;i<POOL_SIZE;i++){
+        let a;
+        try { a = new Audio(); } catch(e){ sampleFailed.add(key); return; }
+        a.preload = 'auto';
+        a.addEventListener('error', () => { sampleFailed.add(key); entry.ok = false; });
+        ['canplay','canplaythrough','loadeddata'].forEach(ev => a.addEventListener(ev, () => { if(!sampleFailed.has(key)) entry.ok = true; }, {once: true}));
+        a.src = MIXKIT_URL(def.id);
+        try { a.load(); } catch(e){}
+        entry.els.push(a);
+      }
+    });
+  }
+
+  // riproduce un campione; ritorna true se parte davvero, false se serve il fallback sintetico
+  function playSample(key, opts){
+    opts = opts || {};
+    const def = SAMPLES[key], entry = samplePool[key];
+    if(!def || !entry || !entry.ok || sampleFailed.has(key)) return false;
+    const a = entry.els[entry.next]; entry.next = (entry.next + 1) % entry.els.length;
+    try {
+      const vary = def.vary ? (1 - def.vary + Math.random()*def.vary*2) : 1;
+      let rate = def.rate * vary * (opts.rateMul || 1);
+      rate = Math.min(4, Math.max(0.25, rate));
+      a.pause(); a.currentTime = 0;
+      a.playbackRate = rate;
+      if('preservesPitch' in a) a.preservesPitch = false;
+      const master = masterGain.gain.value;
+      a.volume = Math.min(1, Math.max(0, def.vol * (opts.volMul || 1) * master));
+      const maxDur = (opts.max != null ? opts.max : def.max);
+      const pr = a.play();
+      if(pr && pr.catch) pr.catch(()=>{});
+      if(maxDur > 0){
+        const token = (a._tok = (a._tok || 0) + 1);
+        const stopAt = Math.max(60, (maxDur / rate) * 1000);
+        setTimeout(() => {
+          if(a._tok !== token) return;
+          // dissolvenza rapida per evitare il click di taglio
+          const v0 = a.volume; let step = 0;
+          const iv = setInterval(() => {
+            if(a._tok !== token){ clearInterval(iv); return; }
+            step++; a.volume = Math.max(0, v0 * (1 - step/5));
+            if(step >= 5){ clearInterval(iv); a.pause(); a.volume = v0; }
+          }, 12);
+        }, Math.max(0, stopAt - 60));
+      }
+      return true;
+    } catch(e){ return false; }
+  }
+
+  // se un campione non e' disponibile si usa il vecchio suono sintetizzato
+  const SYNTH = Object.assign({}, SFX);
+  function withSample(key, synthFn, optsFn){
+    return function(){
+      if(SFX.muted || !audioCtx) return;
+      unlockAudio();
+      const o = optsFn ? optsFn.apply(null, arguments) : null;
+      if(!playSample(key, o)) synthFn.apply(null, arguments);
+    };
+  }
+  SFX.hit        = withSample('hit',        SYNTH.hit);
+  SFX.hitCrit    = withSample('hitCrit',    SYNTH.hitCrit);
+  SFX.break      = withSample('break',      SYNTH.break);
+  SFX.botMine    = withSample('botMine',    SYNTH.botMine);
+  SFX.explosion  = withSample('explosion',  SYNTH.explosion);
+  SFX.bossAlarm  = withSample('bossAlarm',  SYNTH.bossAlarm);
+  SFX.bossAttack = withSample('bossAttack', SYNTH.bossAttack);
+  SFX.buy        = withSample('buy',        SYNTH.buy);
+  SFX.error      = withSample('error',      SYNTH.error);
+  SFX.feverStart = withSample('feverStart', SYNTH.feverStart);
+  SFX.ascend     = withSample('ascend',     SYNTH.ascend);
+  // abilita' speciali: stesso campione, intonazione diversa per ogni abilita' (baseFreq)
+  SFX.special    = withSample('special',    SYNTH.special, f => ({ rateMul: Math.pow(Math.max(100, f||660) / 660, 0.5) }));
+  // equipaggiamento: piu' il piccone e' raro, piu' il suono e' pieno e acuto
+  SFX.pickEquip  = withSample('pickEquip',  SYNTH.pickEquip, lv => ({ rateMul: 0.92 + Math.min(4, lv||0) * 0.05, volMul: 0.8 + Math.min(4, lv||0) * 0.08 }));
+  // pickHitLayer resta sintetico: e' un brillio leggero sopra il colpo, non ha un equivalente utile su Mixkit
+  initSamples();
+  // Safari/mobile non precaricano finche' non c'e' un gesto dell'utente: al primo input ricarichiamo i campioni non ancora pronti
+  ['pointerdown','keydown','touchstart'].forEach(evt => document.body.addEventListener(evt, () => {
+    Object.keys(samplePool).forEach(k => { if(!samplePool[k].ok && !sampleFailed.has(k)) samplePool[k].els.forEach(a => { try{ a.load(); }catch(e){} }); });
+  }, {once: true, passive: true}));
+
   document.getElementById('btnToggleSound').onclick = function() { SFX.muted = !SFX.muted; this.textContent = SFX.muted ? 'OFF' : 'ON'; this.className = SFX.muted ? 'btn btn-ember' : 'btn btn-good'; };
 
   // slider volume
@@ -2619,6 +2957,55 @@
   }
   const GLINT_SPOTS = [ [4,4],[11,4],[4,11],[11,11],[7,7] ];
 
+  // V8: dettaglio per cella. Roccia: venature, crepe sottili e cavita' con filo di luce.
+  // Minerale: fondo scurito per far risaltare un cristallo sfaccettato (le gemme rare brillano a intermittenza).
+  function drawCellExtras(cell, px, py, frame){
+    const s = cell.seed | 0, u = CELL / 20;
+    if(cell.type !== 'ore'){
+      const ry = (5 + (s % 9)) * u, rl = (6 + (s % 7)) * u;
+      ctx.fillStyle = 'rgba(0,0,0,0.17)'; ctx.fillRect(px + 3*u, py + ry, rl, 1);
+      ctx.fillRect(px + CELL - (9 + (s % 5))*u, py + ry + (3 + (s % 4))*u, 5*u, 1);
+      ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fillRect(px + 3*u, py + ry + 1, rl, 1);
+      if(s % 4 === 0){
+        const qx = px + (4 + (s % 11))*u, qy = py + (4 + ((s >> 3) % 10))*u;
+        ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(qx, qy, 3*u, 2*u);
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(qx, qy + 2*u, 3*u, 1);
+      }
+      return;
+    }
+    const m = mineralById[cell.mineral]; if(!m) return;
+    ctx.fillStyle = 'rgba(10,6,18,0.40)'; ctx.fillRect(px + 3, py + 3, CELL - 6, CELL - 6);
+    const rare = m.baseValue >= 800 || cell.mineral === 'cristallo_frenesia';
+    const crystal = (x0, y0, w, h) => {
+      ctx.beginPath(); ctx.moveTo(x0, y0 - h); ctx.lineTo(x0 + w, y0); ctx.lineTo(x0, y0 + h*0.9); ctx.closePath();
+      ctx.fillStyle = m.dark; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x0, y0 - h); ctx.lineTo(x0, y0 + h*0.9); ctx.lineTo(x0 - w, y0); ctx.closePath();
+      ctx.fillStyle = m.color; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x0, y0 - h); ctx.lineTo(x0 + w, y0); ctx.lineTo(x0 - w, y0); ctx.closePath();
+      ctx.fillStyle = m.light; ctx.globalAlpha = 0.75; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(x0, y0 - h); ctx.lineTo(x0 + w, y0); ctx.lineTo(x0, y0 + h*0.9); ctx.lineTo(x0 - w, y0); ctx.closePath();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.stroke();
+    };
+    const cx = px + CELL/2 + (((s % 5) - 2) * 0.7)*u, cy = py + CELL/2 + 0.5*u + ((((s >> 2) % 5) - 2) * 0.5)*u;
+    const w = (4.6 + (s % 2)*0.8)*u, h = (7.4 + (s % 3)*0.8)*u;
+    ctx.save();
+    if(rare && !state.optLowGlow){ ctx.shadowColor = m.light; ctx.shadowBlur = 9; }
+    crystal(cx, cy, w, h);
+    ctx.restore();
+    crystal(px + 5*u + (s % 3)*u, py + CELL - 5*u, 2.3*u, 3.2*u);
+    crystal(px + CELL - 5*u - ((s >> 1) % 3)*u, py + 6*u, 2*u, 2.8*u);
+    // riflesso fisso sul bordo sinistro del cristallo principale
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(cx - w*0.45, cy - h*0.2, 1, Math.max(2, h*0.35));
+    if(rare){
+      const tw = Math.sin(frame*0.07 + s*1.7);
+      if(tw > 0.72){
+        const a = Math.min(1, (tw - 0.72) * 3.6), tx = cx + w*0.2, ty = cy - h*0.55;
+        ctx.fillStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+        ctx.fillRect(tx - 1, ty - 4*u, 2, 8*u); ctx.fillRect(tx - 4*u, ty - 1, 8*u, 2);
+      }
+    }
+  }
+
   function drawCell(cell, frame){
     if(cell.broken) return; const px = offsetX + cell.x*CELL, py = offsetY + cell.y*CELL;
     // zona cercata una volta per frame, non per cella
@@ -2643,17 +3030,29 @@
 
     ctx.fillStyle = sc.baseTint; ctx.fillRect(px, py, CELL, CELL);
 
-    // rilievo bordo pixel
-    ctx.fillStyle = cell.type === 'ore' ? light : sc.rockLight;
-    ctx.fillRect(px, py, CELL, 2); ctx.fillRect(px, py, 2, CELL);
-    ctx.fillStyle = cell.type === 'ore' ? dark : sc.rockDark;
-    ctx.fillRect(px, py + CELL - 2, CELL, 2); ctx.fillRect(px + CELL - 2, py, 2, CELL);
+    // rilievo 3D: sfaccettature a piramide (luce da alto-sinistra) + bordo smussato
+    const hiC = cell.type === 'ore' ? light : sc.rockLight, loC = cell.type === 'ore' ? dark : sc.rockDark, hC = CELL/2;
+    ctx.fillStyle = 'rgba(255,255,255,0.11)';
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+CELL,py); ctx.lineTo(px+hC,py+hC); ctx.lineTo(px,py+CELL); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.20)';
+    ctx.beginPath(); ctx.moveTo(px+CELL,py+CELL); ctx.lineTo(px,py+CELL); ctx.lineTo(px+hC,py+hC); ctx.lineTo(px+CELL,py); ctx.fill();
+    ctx.fillStyle = hiC; ctx.fillRect(px, py, CELL, 3); ctx.fillRect(px, py, 3, CELL);
+    ctx.fillStyle = loC; ctx.fillRect(px, py + CELL - 3, CELL, 3); ctx.fillRect(px + CELL - 3, py, 3, CELL);
+    ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(px, py+CELL-1, CELL, 1); ctx.fillRect(px+CELL-1, py, 1, CELL);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(px+1, py+1, 2, 2);
+    // spigoli esposti al vuoto: luce di taglio sopra, ombra spessa sotto
+    const occ3 = (d25On() && D25.occ && D25.occ.length === COLS*ROWS) ? D25.occ : null;
+    if(occ3){
+      const open = (x, y) => x < 0 || y < 0 || x >= COLS || y >= ROWS || occ3[y*COLS + x] === 0;
+      if(open(cell.x, cell.y-1)){ ctx.fillStyle = 'rgba(255,238,205,0.30)'; ctx.fillRect(px, py, CELL, 2); }
+      if(open(cell.x, cell.y+1)){ ctx.fillStyle = 'rgba(0,0,0,0.30)'; ctx.fillRect(px, py+CELL-5, CELL, 5); }
+      if(open(cell.x-1, cell.y)){ ctx.fillStyle = 'rgba(255,238,205,0.14)'; ctx.fillRect(px, py, 2, CELL); }
+    }
 
+    drawCellExtras(cell, px, py, frame);
     // glint
     const [gx, gy] = GLINT_SPOTS[cell.seed % GLINT_SPOTS.length];
     if(cell.type === 'ore'){
-        ctx.fillStyle = light; ctx.fillRect(px+gx, py+gy, 4, 4);
-        ctx.fillStyle = dark; ctx.fillRect(px+gx+3, py+gy+5, 4, 3);
         if(mineralById[cell.mineral].baseValue >= 10000 || cell.mineral === 'cristallo_frenesia'){ ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + Math.sin(frame*0.1 + cell.x)*0.2})`; ctx.fillRect(px+2, py+2, CELL-4, CELL-4); }
         if(cell.mineral === 'pepita_oro'){
             const pulse = 0.45 + Math.sin(frame*0.18 + cell.x)*0.35;
@@ -2668,6 +3067,12 @@
         ctx.fillStyle = sc.stoneDotLight; ctx.fillRect(px+gx, py+gy, 2, 2);
         ctx.fillStyle = sc.stoneDotDark; ctx.fillRect(px+gx+2, py+gy+2, 1, 1);
         if(cell.seed % 3 === 0){ const [gx2, gy2] = GLINT_SPOTS[(cell.seed+2) % GLINT_SPOTS.length]; ctx.fillStyle = sc.stoneDotExtra; ctx.fillRect(px+gx2, py+gy2, 3, 1); }
+    }
+
+    // luce calda della torcia: illumina le celle vicino al cursore
+    if(localState.mouseX >= 0 && !state.optLowGlow){
+      const lx = px + hC - localState.mouseX, ly = py + hC - localState.mouseY, LR = CELL * 5.5, d2 = lx*lx + ly*ly;
+      if(d2 < LR*LR){ const la = 1 - Math.sqrt(d2) / LR; ctx.fillStyle = 'rgba(255,196,120,' + (la*la*0.28).toFixed(3) + ')'; ctx.fillRect(px, py, CELL, CELL); }
     }
 
     const dmg = 1 - (cell.hp / cell.maxHp);
@@ -2763,10 +3168,16 @@
   }
 
   function updateAndDrawFloatingTexts() {
-    ctx.font = "10px 'Press Start 2P'"; ctx.textAlign = "center";
+    ctx.font = "10px 'Press Start 2P'"; ctx.textAlign = "center"; ctx.lineJoin = 'round';
     for(let i = localState.floatingTexts.length - 1; i >= 0; i--) {
-      const ft = localState.floatingTexts[i]; ctx.globalAlpha = Math.max(0, ft.life); ctx.fillStyle = '#000'; ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
-      ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ft.y += ft.vy; ft.life -= 0.04; if (ft.life <= 0) localState.floatingTexts.splice(i, 1);
+      const ft = localState.floatingTexts[i];
+      const pop = ft.life > 0.85 ? 1 + (ft.life - 0.85) * 4 : 1; // piccolo "pop" all'apparizione
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.save(); ctx.translate(ft.x, ft.y); ctx.scale(pop, pop);
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,4,16,0.95)'; ctx.strokeText(ft.text, 0, 0);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, 0, 0);
+      ctx.restore();
+      ft.y += ft.vy; ft.life -= 0.04; if (ft.life <= 0) localState.floatingTexts.splice(i, 1);
     }
     ctx.globalAlpha = 1;
   }
@@ -4079,6 +4490,46 @@
   document.getElementById('app').classList.add('booting');
   setTimeout(() => document.getElementById('app').classList.remove('booting'), 900);
   requestAnimationFrame(safeLoop);
+})();
+</script>
+<script>
+/* V11: sprite pixel-art 12x12 per menu e portafogli (disegnati a griglia, nessuna immagine esterna) */
+(function () {
+  var P = {k:'#120a1c',a:'#f7c65e',A:'#fff3c0',d:'#a97f3a',y:'#ffe066',w:'#8a5a2e',W:'#5a3620',g:'#aab0c8',G:'#646a88',c:'#4de3f0',C:'#1fa6c0',s:'#ffffff',m:'#4de3a0',M:'#1f9d6e',p:'#9b6bf0',P:'#5a3aa0',r:'#ef5b47',h:'#f14fc9',n:'#e6cfa3',N:'#9a7d52'};
+  var gem = ['............','...kkkkkk...','..kcsscccCk.','.kcsccccccCk','kkkkkkkkkkkk','.kcccCcCCCk.','..kcccCCCk..','...kcCCCk...','....kCCk....','.....kk.....'];
+  var I = {
+    mine: ['...kkkkkk...','.kkyyyyaakk.','kyyaakkkkaak','kyakk.kwkkdk','kkk...kwwk.k','......kWwk..','.....kwWk...','.....kWwk...','....kwWk....','....kWwk....','...kWWk.....','...kkk......'],
+    lab: ['....kkkk....','....kssk....','....kggk....','....kggk....','....kmmk....','...kmmmmk...','..kmmsmmmk..','.kmmmmmmmmk.','.kmmmMmmMmk.','.kMmmmmmmMk.','..kMMMMMMk..','...kkkkkk...'],
+    equip: ['....kkkk....','...kddddk...','..kdAAAAdk..','.kwwwwwwwwk.','.kwWWWWWWwk.','.kwWkkkkWwk.','.kwWkddkWwk.','.kwWkkkkWwk.','.kwWWWWWWwk.','.kwwwwwwwwk.','.kWWWWWWWWk.','..kkkkkkkk..'],
+    shop: ['............','..k.kk.kk...','.kyakyAkak..','.kdakadkak..','kggggggggggk','kGggggggggGk','.kGggggggGk.','.kGGGGGGGGk.','..kkkkkkkk..','..kgk..kgk..','.kkGkk.kGkk.','..kkk..kkk..'],
+    cosmic: gem,
+    rebirth: ['.....kk.....','....khhk....','...khhhk....','...khhhhk...','..khhrhhk...','..khrrrhhk..','.khhrryrrhk.','.khrryyyrrk.','.khrryyyrrk.','.khhrryyrhk.','..khhrrrhk..','...kkkkkk...'],
+    encyclopedia: ['.kkkkkkkkk..','kppppppppPk.','kpyyyyyyyPk.','kpPPPPPPPPk.','kpyyyyyyyPk.','kpPPPPPPPPk.','kppppppppPk.','knnnnnnnnnk.','knNnNnNnNnk.','knnnnnnnnnk.','.kkkkkkkkk..'],
+    settings: ['....kggk....','.kk.kggk.kk.','kggkggggkggk','kgggggggggGk','.kggkkkkggk.','kggkk..kkggk','kggk....kggk','kggkk..kkggk','.kggkkkkggk.','kgggggggggGk','kggkggggkGGk','.kk.kGGk.kk.'],
+    coin: ['...kkkkk....','..kAyyyyk...','.kAyaaayak..','.kyayddayk..','.kyadAdayk..','.kyayddayk..','.kdyaaayak..','..kddddak...','...kkkkk....']
+  };
+  function svg(rows, cls) {
+    var out = '';
+    rows.forEach(function (r, y) {
+      r = (r + '............').slice(0, 12);
+      for (var x = 0, e; x < 12; x = e) {
+        e = x + 1;
+        if (r[x] === '.') continue;
+        while (e < 12 && r[e] === r[x]) e++;
+        out += '<rect x="' + x + '" y="' + y + '" width="' + (e - x) + '" height="1" fill="' + P[r[x]] + '"/>';
+      }
+    });
+    return '<svg ' + (cls ? 'class="' + cls + '" ' : '') + 'viewBox="0 0 12 12" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + out + '</svg>';
+  }
+  document.querySelectorAll('.side-btn').forEach(function (b) {
+    var rows = I[b.dataset.tab], h = b.querySelector('.side-icon');
+    if (rows && h) h.innerHTML = svg(rows);
+  });
+  document.querySelectorAll('.wallet').forEach(function (w) {
+    w.insertAdjacentHTML('afterbegin', svg(w.classList.contains('cosmic') ? gem : I.coin, 'wico'));
+  });
+  var t = document.getElementById('sidebarToggle');
+  if (t) t.setAttribute('aria-label', 'Apri il menu');
 })();
 </script>
 </body>
